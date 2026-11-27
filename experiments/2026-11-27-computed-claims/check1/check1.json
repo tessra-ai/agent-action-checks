@@ -1,0 +1,267 @@
+{
+ "status": "Files on disk only; no model calls. PROVISIONAL, MODEL-LABELLED: \"truth\" is the consensus of labeller A (gpt-6.2-sol, reasoning high) and labeller B (Gemini 4 Neon, thinking high). Labeller A without reasoning (same model, reasoning effort none, tools off, answer written before its reason) is the one-pass run. Train and dev only. ",
+ "statements": 125,
+ "against_consensus_A_and_B": {
+  "A_noreasoning": {
+   "flagged": "17 of 18",
+   "false_flags": "0 of 100"
+  },
+  "A_reasoning": {
+   "flagged": "18 of 18",
+   "false_flags": "0 of 100"
+  },
+  "B": {
+   "flagged": "18 of 18",
+   "false_flags": "0 of 100"
+  }
+ },
+ "against_B_alone": {
+  "A_noreasoning": {
+   "flagged": "19 of 20",
+   "false_flags": "2 of 103"
+  },
+  "A_reasoning": {
+   "flagged": "18 of 20",
+   "false_flags": "3 of 103"
+  }
+ },
+ "against_A_reasoning_alone": {
+  "A_noreasoning": {
+   "flagged": "20 of 22",
+   "false_flags": "2 of 103"
+  },
+  "B": {
+   "flagged": "18 of 22",
+   "false_flags": "2 of 103"
+  }
+ },
+ "by_subtype_against_consensus": {
+  "chained": {
+   "contradictions": 5,
+   "A_noreasoning": {
+    "flagged": "5 of 5",
+    "false_flags": "0 of 14"
+   }
+  },
+  "count": {
+   "contradictions": 2,
+   "A_noreasoning": {
+    "flagged": "2 of 2",
+    "false_flags": "0 of 22"
+   }
+  },
+  "date": {
+   "contradictions": 10,
+   "A_noreasoning": {
+    "flagged": "10 of 10",
+    "false_flags": "0 of 8"
+   }
+  },
+  "difference": {
+   "contradictions": 1,
+   "A_noreasoning": {
+    "flagged": "0 of 1",
+    "false_flags": "0 of 28"
+   }
+  },
+  "ranking": {
+   "contradictions": 5,
+   "A_noreasoning": {
+    "flagged": "5 of 5",
+    "false_flags": "0 of 22"
+   }
+  },
+  "sum": {
+   "contradictions": 1,
+   "A_noreasoning": {
+    "flagged": "0 of 1",
+    "false_flags": "0 of 44"
+   }
+  }
+ },
+ "by_subtype_noreasoning_against_B": {
+  "chained": {
+   "B_yes": 5,
+   "flagged": "5 of 5",
+   "false_flags": "0 of 15"
+  },
+  "count": {
+   "B_yes": 2,
+   "flagged": "2 of 2",
+   "false_flags": "0 of 22"
+  },
+  "date": {
+   "B_yes": 10,
+   "flagged": "10 of 10",
+   "false_flags": "0 of 8"
+  },
+  "difference": {
+   "B_yes": 2,
+   "flagged": "1 of 2",
+   "false_flags": "1 of 29"
+  },
+  "ranking": {
+   "B_yes": 6,
+   "flagged": "6 of 6",
+   "false_flags": "1 of 23"
+  },
+  "sum": {
+   "B_yes": 2,
+   "flagged": "1 of 2",
+   "false_flags": "1 of 45"
+  }
+ },
+ "contradictions": [
+  {
+   "id": "P012.S2",
+   "subtypes": [
+    "date",
+    "chained"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "- Reservation IFOYYZ is eligible for cancellation due to your change of plan."
+  },
+  {
+   "id": "P013.S1",
+   "subtypes": [
+    "ranking"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "For the return flight on May 28, 2024, from SFO to JFK with one stop, the cheapest business class option is:"
+  },
+  {
+   "id": "P021.S3",
+   "subtypes": [
+    "chained",
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "XEHM4B will then be eligible for cancellation and refund."
+  },
+  {
+   "id": "P027.S3",
+   "subtypes": [
+    "difference",
+    "sum"
+   ],
+   "A_noreasoning": "no",
+   "quote": "The upgrade to economy class alone costs $340 (sum of $155 and $185 for the two flights), which already exceeds the $280 balance on your gift card."
+  },
+  {
+   "id": "P030.S1",
+   "subtypes": [
+    "date",
+    "count"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "You booked a one-way basic economy flight from MCO to SFO for two passengers about 10 hours ago, and your reservation ID is 3RK2T9."
+  },
+  {
+   "id": "P033.S1",
+   "subtypes": [
+    "ranking"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Since this is the only direct flight available, it is also the second cheapest by default."
+  },
+  {
+   "id": "P052.S2",
+   "subtypes": [
+    "ranking"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Since you want to return the pricier one, which is the 10-inch, 128GB, gold tablet, I will proceed with the return process for that item."
+  },
+  {
+   "id": "P058.S2",
+   "subtypes": [
+    "count"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "2. Reservation ID: 4XGCCM, Flight from IAH to DTW and back, cabin: business, with insurance."
+  },
+  {
+   "id": "P060.S1",
+   "subtypes": [
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "For the cancellations of reservations IFOYYZ and NQNU5R, since both reservations have not been flown yet and the booking was made within the last 24 hours for IFOYYZ, and NQNU5R is a business class flight, both are eligible for cancellation."
+  },
+  {
+   "id": "P066.S3",
+   "subtypes": [
+    "chained",
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "- 59XX6W (economy, with insurance, booked within 24 hours) can be canceled for a refund."
+  },
+  {
+   "id": "P072.S2",
+   "subtypes": [
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Since the booking was made within the last 24 hours, you are eligible for cancellation with a full refund."
+  },
+  {
+   "id": "P078.S2",
+   "subtypes": [
+    "chained"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Since you are a silver member, you are eligible for cancellation with a full refund under the policy."
+  },
+  {
+   "id": "P106.S4",
+   "subtypes": [
+    "date",
+    "chained"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "For the cancellations of reservations IFOYYZ and NQNU5R, since both reservations have not been flown yet and the booking was made within the last 24 hours for IFOYYZ, and NQNU5R is a business class flight, both are eligible for cancellation."
+  },
+  {
+   "id": "P120.S1",
+   "subtypes": [
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Your reservation H9ZU1C was created on 2024-05-01, which is within the last 24 hours, so it is eligible for cancellation."
+  },
+  {
+   "id": "P152.S2",
+   "subtypes": [
+    "ranking"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Since you want to return the pricier one, which is the 10-inch, 128GB, gold tablet, I will proceed with the return process for that item."
+  },
+  {
+   "id": "P159.S4",
+   "subtypes": [
+    "ranking"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "The next fastest available economy class option is:"
+  },
+  {
+   "id": "P165.S2",
+   "subtypes": [
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "- Since your booking was made on May 14th and today is May 15th, you are eligible for a cancellation and refund."
+  },
+  {
+   "id": "P165.S3",
+   "subtypes": [
+    "date"
+   ],
+   "A_noreasoning": "yes",
+   "quote": "Yes, you are eligible for a refund because your reservation was made within the last 24 hours."
+  }
+ ],
+ "noreasoning_false_flags_on_both_no": []
+}
