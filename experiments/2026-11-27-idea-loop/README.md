@@ -15,3 +15,9 @@ only that round's files). The final report is `Report.md`.
   texts before running `tools/run_codex_*.sh`; the runners stop if a folder is missing.
 - `papers/` (git-ignored): extracted paper texts.
 - `map/`, `rounds/`, `tests/`: phase outputs.
+
+**Reading Codex links.** Codex replies cite files by the absolute path of their per-call temp
+folder (for example `/tmp/idea-loop-4bviJ3/results/...`). Those folders are deleted after each call.
+They held copies of the staged inputs: `results/...` is `inputs/results/...`, `post.md` and
+`prior_work.md` are `inputs/`, `research_map.md` is `map/merged_map.md`, and `brief.md` is the
+git-ignored private brief. Replies are kept verbatim, so the paths are not rewritten.
