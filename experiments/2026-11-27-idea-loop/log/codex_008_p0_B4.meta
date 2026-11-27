@@ -1,0 +1,6 @@
+files given: ./post.md ./prior_work.md 
+flags: --search
+isolation: mount namespace (tools/isolate_exec.sh); visible: its temp folder, a clean CODEX_HOME holding only auth.json, system dirs, its own processes only; hidden: /home/user, the rest of /tmp (other calls, the moderator scratchpad), the rest of /root
+exit: 1
+model: gpt-6.2-sol
+failed before reaching the model: TLS to the proxy failed because the isolation hid /root/.ccr (proxy CA); no reply

@@ -1,0 +1,5 @@
+files given: ./post.md ./prior_work.md 
+flags: --search
+isolation: mount namespace hiding /home/user, /tmp/claude-0, /root/.claude
+exit: 0
+model: gpt-6.2-sol

@@ -1,0 +1,5 @@
+files given: ./post.md ./prior_work.md 
+flags: --search
+isolation: mount namespace (tools/isolate_exec.sh); visible: its temp folder, a clean CODEX_HOME holding only auth.json, system dirs, its own processes only; hidden: /home/user, the rest of /tmp (other calls, the moderator scratchpad), the rest of /root
+exit: 64
+failed before reaching the model: isolation mounts collided with a parallel call (shared /run keep folder); no reply

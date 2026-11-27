@@ -1,0 +1,7 @@
+# paper texts are third-party; the brief is private to the owner
+papers/
+inputs/private/
+stage/
+log/.codex_count.lock
+log/*.stderr.txt
+log/*.stdout.txt

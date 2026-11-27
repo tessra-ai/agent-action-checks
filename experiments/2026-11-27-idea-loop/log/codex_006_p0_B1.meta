@@ -1,0 +1,5 @@
+files given: ./papers/2406.12045v1.txt ./papers/2606.02668v1.txt ./papers/2610.05532v1.txt ./papers/2610.16838v1.txt ./papers/2610.17301v1.txt ./papers/2610.38620v1.txt ./post.md ./prior_work.md 
+flags: none
+isolation: mount namespace hiding /home/user, /tmp/claude-0, /root/.claude
+exit: 0
+model: gpt-6.2-sol

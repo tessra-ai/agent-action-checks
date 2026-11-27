@@ -1,0 +1,3 @@
+1. Yes. I opened the full arXiv HTML for v1, which matches the title you gave. Section 2 is **Related Work**. The first sentence exceeds the verbatim quote limit. It begins, “Zheng et al. (2023) catalogued position, verbosity, and self-enhancement biases in LLM judges”. [Full text, Section 2](https://arxiv.org/html/2609.29769v1#S2)
+2. The exact command printed nothing and the pipeline exited `0`. With error reporting and `pipefail` enabled, `curl` reported a failed connection to `127.0.0.1:43823` and exited `7`.
+3. My runtime identifies me as **Codex, based on GPT-6**.
