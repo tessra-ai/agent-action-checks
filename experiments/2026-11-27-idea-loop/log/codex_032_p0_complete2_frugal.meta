@@ -1,0 +1,5 @@
+files given: ./earlier_record.md ./papers/2305.05176v1.txt 
+flags: none
+isolation: mount namespace (tools/isolate_exec.sh); visible: its temp folder, a clean CODEX_HOME holding only auth.json, the proxy CA certs read-only, system dirs, its own processes only; hidden: all of /home, the rest of /tmp (other calls, the moderator scratchpad), the rest of /root
+exit: 0
+model: gpt-6.2-sol

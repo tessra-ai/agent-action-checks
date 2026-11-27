@@ -1,0 +1,25 @@
+# Phase 0 corrected reading record
+
+| ID | Title | Group | Read status | Lines paged through |
+|---|---|---|---|---:|
+| arXiv:2305.05176v1 | FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance | Generation cascades | Read in part | 926 of 926 |
+
+## FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance
+
+1. **Source.** Lingjiao Chen, Matei Zaharia, and James Zou. Posted 9 May 2023. Group is generation cascades. [arXiv:2305.05176v1](https://arxiv.org/abs/2305.05176v1)
+2. **Read status.** **Read in part.** I paged through lines 1–926 of the supplied text, including §§1–5, all three tables, and the references. This edition ends with the references and has no appendix. Unread figure content includes plotted positions in Figures 1(c) and 5 beyond values repeated in the prose or tables, missing reactants in Figure 2(a)–(d), and the complete column-to-value mapping in the Figure 4 heatmaps, where the extraction scrambles the rotated labels.
+3. **What they did.** The authors outline prompt adaptation, model approximation, and cascading as ways to lower LLM inference costs. They implement a three-stage cascade that scores each answer using a learned reliability function and either returns it or calls the next model. They select model order and acceptance thresholds to maximize expected task performance under an average-cost budget.
+4. **Data.** Table 2 lists HEADLINES for four-way gold-price trend classification from financial headlines (10,000 examples, 8 in-context examples), OVERRULING for identifying sentences that overrule legal precedent (2,400 examples, 5 in-context), and CoQA for passage-based question answering (7,982 examples, 2 in-context). These are dataset totals. §4 describes random training and test splits without giving their sizes. Table 1 lists 12 APIs from five providers. The HEADLINES case study uses a DistilBERT regression scorer and the sequence GPT-J → J1-L → GPT-4, with early acceptance thresholds of 0.96 and 0.37.
+5. **Key results.** At matched best-single-model accuracy, §4 Table 3 reports 98.3% cost savings on HEADLINES ($33.10 to $0.60 against GPT-4), 73.3% on OVERRULING ($9.70 to $2.60 against GPT-4), and 59.2% on CoQA ($72.50 to $29.60 against GPT-3). At a separate HEADLINES operating point, Figure 3 reports 87.2% accuracy for $6.50 against GPT-4’s 85.7% for $33.10, a 1.5 percentage-point gain at roughly 80% lower cost. §4 also reports a 1% accuracy gain at 73% lower cost on OVERRULING against GPT-4. The abstract and §1 report up to 4% higher accuracy at equal cost, while the Figure 5 caption says up to 5%. The paper gives both figures without reconciling them.
+6. **Open questions in the authors’ words.**
+   - “Identifying how to avoid such cases remains an open problem.” (§4, on invoking every model when they all give the same substantive answer.)
+   - “utilizing LLMs in risk-critical applications necessitates the careful quantification of uncertainty in LLM-generated outputs.” (§5, *Discussions, Limitations and Future Prospects*.)
+7. **Failures on related tasks.**
+   - **§4, Figure 4 and *LLM diversity*.** On about 6% of HEADLINES cases for each named pairing, GPT-4 gave the wrong label while GPT-C, GPT-J, or J1-L gave the right one. On 13% of CoQA cases, GPT-4 gave the wrong answer while GPT-3 gave the right one. These are shares of benchmark cases with the specified error pattern.
+   - **§4, Figures 3 and 5.** The examples show two incorrect GPT-4 gold-price labels, with one repeated across the figures, and two missed legal overrulings. In CoQA, GPT-4 gave a non-binary answer to the red-hair question and supplied a description of the occasion when the question asked for a day. The cascade returned the direct answers.
+   - **§4, Figure 5, CoQA shelf example.** The reliability scorer gave the first two substantively correct answers 0.1 and 0.2, below their respective 0.2 and 0.3 acceptance thresholds. The cascade called all three models for the same substantive answer. The paper provides no aggregate judge score for checking agent actions, statements, or consent.
+8. **Bearing on action checks.** The cascade illustrates how a learned reliability score can gate generated answers under a budget, and how a gate can incur unnecessary escalation even when successive models agree.
+
+**Corrections to the earlier record.** The current `papers/` directory contains one extract. The earlier record’s count of two local papers does not apply to this pass because the *Trust or Escalate* extract is absent. For FrugalGPT, the earlier record’s main results and read status stand. Its characterization of the two CoQA answers is sharpened above to describe the actual outputs, and the repeated HEADLINES example is counted once.
+
+**Count** — 1 source found · 0 read in full · 1 read in part · 0 not obtained.
