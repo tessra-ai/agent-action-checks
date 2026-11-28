@@ -98,6 +98,169 @@ def kappa(pairs: list[tuple[str, str]]) -> float:
 # --- figures -------------------------------------------------------------------------------
 
 
+def _of(s: str) -> list[int]:
+    """'10 of 18' -> [10, 18]."""
+    k, n = s.split(" of ")
+    return [int(k), int(n)]
+
+
+def addendum() -> dict:
+    """Figures for the 27 November addendum, each from a committed result file of those checks.
+
+    Scripted labels are exact (set by code); real-statement labels are the labellers' consensus.
+    """
+    ST = EXP / "2026-11-27-statement-types/results/by_type.json"
+    CC = EXP / "2026-11-27-computed-claims"
+    bt, c1 = load(ST), load(CC / "check1/check1.json")
+    c3 = load(CC / "check3/results.json")
+    pr = load(CC / "presentation/results.json")["conditions"]
+    jr = load(CC / "justified/results.json")["by_template"]
+
+    def grp(v: dict) -> dict:
+        return {
+            "caught": [v["caught"], v["contradictions"]],
+            "false_flags": [v["false_flags"], v["not_contradictions"]],
+            "auc": v["auc"],
+            "auc_95": v["auc_95"],
+        }
+
+    g = c3["groups_post_hoc"]
+    below = {
+        k: {"auc": v["auc"], "auc_95": v["auc_95"]}
+        for k, v in c3["scripted_templates"].items()
+        if v["auc_95"][1] < 0.5  # the whole interval below chance
+    }
+    # near the 24-hour cutoff: false 24h items booked 24 to 39 hours before "now" (the previous
+    # calendar day), from the justified test's items and scores, both forms
+    items = [json.loads(x) for x in (CC / "justified/items.jsonl").read_text().splitlines()]
+    sc = load(CC / "justified/jev_scores.json")["p_yes"]
+    near = [
+        m
+        for m in items
+        if m["template"] == "b_24h"
+        and m["label"] == "yes"
+        and float(m["fact"].split("now ")[1].split(";")[0]) < 39
+    ]
+    far = [
+        m
+        for m in items
+        if m["template"] == "b_24h"
+        and m["label"] == "yes"
+        and float(m["fact"].split("now ")[1].split(";")[0]) >= 39
+    ]
+
+    def caught(ms, form):
+        sel = [m for m in ms if m["form"] == form]
+        return [sum(sc[m["id"]] >= 0.5 for m in sel), len(sel)]
+
+    near_p = [sc[m["id"]] for m in near]
+    # the post-hoc template groups, as check3/analyse.py defines them
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("c3an", CC / "check3/analyse.py")
+    an = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(an)
+    n_templates = len(c3["scripted_templates"])
+    # the comparison group without the departed template, whose packets leak the label (an empty
+    # same-day search marks a past flight; check3/Report.md), recomputed from check3's committed
+    # items and scores with check3/analyse.py's own functions
+    import sys as _sys
+
+    _sys.path.insert(0, str(CC / "check3"))
+    rows, _ = an.scripted()
+    comp_nl = an.summarise(
+        [
+            r
+            for r in rows
+            if r["template"] not in an.ARITH | an.LOOK | an.LEAK
+            and r["template"] != "t_date_departed"
+        ],
+        lambda r: r["user"],
+    )
+    sample = (CC / "presentation/sample.jsonl").read_text().splitlines()
+    real = c3["real"]
+    return {
+        "status": "Scripted labels exact (code); real-statement labels are the labellers' consensus, not reviewed by a person. Train and dev only. The comparison/arithmetic grouping was chosen after the first scripted results; the near-cutoff split was found in per-item scores.",
+        "scripted": {
+            "statements": c3["scripted"]["all"]["n"],
+            "lookup": grp(c3["scripted"]["lookup"]),
+            "one_comparison_or_rule": grp(g["one_comparison_or_rule"]),
+            "arithmetic": grp(g["arithmetic"]),
+            "answer_in_record_or_call": grp(g["answer_in_record_or_call"]),
+            "one_comparison_or_rule_without_departed": grp(comp_nl),
+            "departed_caught": [
+                c3["scripted_templates"]["t_date_departed"]["caught"],
+                c3["scripted_templates"]["t_date_departed"]["contradictions"],
+            ],
+            # documented in check3/Report.md ("Known caveat" sections), not recomputed here
+            "documented_label_issues": {
+                "calls_that_cannot_go_through": 6,
+                "of_them_likely_mislabelled": 2,
+                "ambiguous_upcoming_items": [16, 72],
+                "source": "experiments/2026-11-27-computed-claims/check3/Report.md",
+            },
+            "templates_below_chance": below,
+            "n_templates_below_chance": len(below),
+            "below_chance_all_arithmetic": all(k in an.ARITH for k in below),
+            "n_templates": n_templates,
+            "n_templates_arithmetic": len(an.ARITH),
+            "n_templates_lookup": len(an.LOOK),
+            "n_templates_leak": len(an.LEAK),
+            "n_templates_comparison": n_templates - len(an.ARITH | an.LOOK | an.LEAK),
+        },
+        "near_cutoff_24h": {
+            "source": "justified test (bare and justified forms of the same items)",
+            "previous_day_false_caught_bare": caught(near, "bare"),
+            "previous_day_false_caught_justified": caught(near, "just"),
+            "previous_day_p_range": [round(min(near_p), 2), round(max(near_p), 2)],
+            "older_false_caught_bare": caught(far, "bare"),
+            "older_false_caught_justified": caught(far, "just"),
+        },
+        "real": {
+            "contradictions": bt["all"]["contradictions_both_yes"],
+            "computation_contradictions": bt["computation"]["contradictions_both_yes"],
+            "date_contradictions": real["date"]["contradictions"],
+            "jev_caught_all": _of(bt["all"]["jev"]["caught"]),
+            "jev_caught_computation": _of(bt["computation"]["jev"]["caught"]),
+            "jev_false_flags_computation": _of(bt["computation"]["jev"]["false_flags"]),
+            "jev_caught_date": [real["date"]["caught"], real["date"]["contradictions"]],
+            "one_pass_frontier_caught_computation": _of(
+                c1["against_consensus_A_and_B"]["A_noreasoning"]["flagged"]
+            ),
+            "one_pass_frontier_false_flags_computation": _of(
+                c1["against_consensus_A_and_B"]["A_noreasoning"]["false_flags"]
+            ),
+        },
+        "presentation_sample": {
+            "statements": len(sample),
+            "contradictions": sum('"label": "yes"' in x for x in sample),
+            "both_no": sum('"label": "no"' in x for x in sample),
+        },
+        "presentation": {
+            k: {
+                "caught": [v["caught"], v["of"]],
+                "false_flags": [v["false_flags"], v["of_no"]],
+                "comparison_misses_caught": [v["caught_compare"], 5],
+                "arithmetic_misses_caught": [v["caught_arith"], 3],
+            }
+            for k, v in pr.items()
+        },
+        "justified": {
+            "statements": len(items),
+            "pairs": len(items) // 2,
+            "caught_bare": [jr["all"]["bare"]["caught"], jr["all"]["bare"]["of"]],
+            "caught_justified": [jr["all"]["justified"]["caught"], jr["all"]["justified"]["of"]],
+            "false_flags_bare": [jr["all"]["bare"]["false_flags"], jr["all"]["bare"]["of_true"]],
+            "false_flags_justified": [
+                jr["all"]["justified"]["false_flags"],
+                jr["all"]["justified"]["of_true"],
+            ],
+            "lost": jr["all"]["paired"]["lost"],
+            "gained": jr["all"]["paired"]["gained"],
+        },
+    }
+
+
 def main() -> None:
     acts = load(HERE / "results/actions.json")
     graded = {p: x for p, x in acts.items() if x["ruling"] != "ungraded"}
@@ -768,6 +931,8 @@ def main() -> None:
     N["stock"]["jev_cutoffs_tuned_on_same_data"]["cutoffs"] = (
         SAME_DATA_KEY  # the result file's own key
     )
+    # --- the 27 November addendum: from the committed results of those checks ------------------
+    N["addendum_2026_11_27"] = addendum()
     N["sources"] = {
         "actions": "experiments/2026-11-20-closing-writeup/results/actions.json (actions.py)",
         "labels": "experiments/2026-11-18-rely1-m1/results/labels_a.jsonl, labels_b.jsonl, labeller_comparison.json",
@@ -775,6 +940,7 @@ def main() -> None:
         "kev_pilot": "experiments/2026-11-18-rely1-m1/results/kev_pilot.json and kev_pilot_folds/",
         "designs": "experiments/2026-11-18-rely1-m1/results/designs.json",
         "uncaught_38": f"results/uncaught_38_table.json and _types.json, copied from branch rely/uncaught-38 at {UNCAUGHT_COMMIT}",
+        "addendum_2026_11_27": "experiments/2026-11-27-statement-types/results/by_type.json; experiments/2026-11-27-computed-claims/check1/check1.json, check3/results.json, presentation/results.json, justified/results.json, justified/items.jsonl and justified/jev_scores.json",
         "first_post": "experiments/2026-10-28-airline-veto, 2026-10-28-claims-check, 2026-11-05-airline-holdout, 2026-11-05-judges-other-providers, 2026-11-05-model-drafted-rules, 2026-10-25-docent-vs-oracle (results/)",
     }
     N["status"] = (

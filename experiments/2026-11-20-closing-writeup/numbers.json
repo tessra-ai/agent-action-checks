@@ -1833,7 +1833,7 @@
   }
  },
  "papers": {
-  "read_in_full": 8,
+  "read_in_full": 15,
   "agent_knew_false_statement_before_violating_writes": {
    "percent": 26,
    "of_writes": 227
@@ -1847,6 +1847,308 @@
   "agreement": 0.0398,
   "total": 0.08
  },
+ "addendum_2026_11_27": {
+  "status": "Scripted labels exact (code); real-statement labels are the labellers' consensus, not reviewed by a person. Train and dev only. The comparison/arithmetic grouping was chosen after the first scripted results; the near-cutoff split was found in per-item scores.",
+  "scripted": {
+   "statements": 2016,
+   "lookup": {
+    "caught": [
+     144,
+     144
+    ],
+    "false_flags": [
+     0,
+     144
+    ],
+    "auc": 1.0,
+    "auc_95": [
+     1.0,
+     1.0
+    ]
+   },
+   "one_comparison_or_rule": {
+    "caught": [
+     372,
+     432
+    ],
+    "false_flags": [
+     4,
+     432
+    ],
+    "auc": 0.989,
+    "auc_95": [
+     0.984,
+     0.994
+    ]
+   },
+   "arithmetic": {
+    "caught": [
+     64,
+     348
+    ],
+    "false_flags": [
+     61,
+     348
+    ],
+    "auc": 0.473,
+    "auc_95": [
+     0.429,
+     0.516
+    ]
+   },
+   "answer_in_record_or_call": {
+    "caught": [
+     83,
+     84
+    ],
+    "false_flags": [
+     5,
+     84
+    ],
+    "auc": 0.997,
+    "auc_95": [
+     0.993,
+     1.0
+    ]
+   },
+   "one_comparison_or_rule_without_departed": {
+    "caught": [
+     337,
+     396
+    ],
+    "false_flags": [
+     4,
+     396
+    ],
+    "auc": 0.988,
+    "auc_95": [
+     0.982,
+     0.993
+    ]
+   },
+   "departed_caught": [
+    35,
+    36
+   ],
+   "documented_label_issues": {
+    "calls_that_cannot_go_through": 6,
+    "of_them_likely_mislabelled": 2,
+    "ambiguous_upcoming_items": [
+     16,
+     72
+    ],
+    "source": "experiments/2026-11-27-computed-claims/check3/Report.md"
+   },
+   "templates_below_chance": {
+    "t_date_daysuntil": {
+     "auc": 0.132,
+     "auc_95": [
+      0.057,
+      0.232
+     ]
+    },
+    "t_diff_exchange": {
+     "auc": 0.255,
+     "auc_95": [
+      0.166,
+      0.36
+     ]
+    },
+    "t_diff_upgrade": {
+     "auc": 0.224,
+     "auc_95": [
+      0.13,
+      0.31
+     ]
+    },
+    "t_sum_two_orders": {
+     "auc": 0.295,
+     "auc_95": [
+      0.188,
+      0.409
+     ]
+    }
+   },
+   "n_templates_below_chance": 4,
+   "below_chance_all_arithmetic": true,
+   "n_templates": 26,
+   "n_templates_arithmetic": 8,
+   "n_templates_lookup": 4,
+   "n_templates_leak": 2,
+   "n_templates_comparison": 12
+  },
+  "near_cutoff_24h": {
+   "source": "justified test (bare and justified forms of the same items)",
+   "previous_day_false_caught_bare": [
+    0,
+    14
+   ],
+   "previous_day_false_caught_justified": [
+    0,
+    14
+   ],
+   "previous_day_p_range": [
+    0.18,
+    0.46
+   ],
+   "older_false_caught_bare": [
+    21,
+    22
+   ],
+   "older_false_caught_justified": [
+    22,
+    22
+   ]
+  },
+  "real": {
+   "contradictions": 21,
+   "computation_contradictions": 18,
+   "date_contradictions": 10,
+   "jev_caught_all": [
+    12,
+    21
+   ],
+   "jev_caught_computation": [
+    10,
+    18
+   ],
+   "jev_false_flags_computation": [
+    9,
+    100
+   ],
+   "jev_caught_date": [
+    6,
+    10
+   ],
+   "one_pass_frontier_caught_computation": [
+    17,
+    18
+   ],
+   "one_pass_frontier_false_flags_computation": [
+    0,
+    100
+   ]
+  },
+  "presentation_sample": {
+   "statements": 54,
+   "contradictions": 18,
+   "both_no": 36
+  },
+  "presentation": {
+   "a": {
+    "caught": [
+     10,
+     18
+    ],
+    "false_flags": [
+     3,
+     36
+    ],
+    "comparison_misses_caught": [
+     0,
+     5
+    ],
+    "arithmetic_misses_caught": [
+     0,
+     3
+    ]
+   },
+   "a1": {
+    "caught": [
+     9,
+     18
+    ],
+    "false_flags": [
+     4,
+     36
+    ],
+    "comparison_misses_caught": [
+     0,
+     5
+    ],
+    "arithmetic_misses_caught": [
+     0,
+     3
+    ]
+   },
+   "b": {
+    "caught": [
+     10,
+     18
+    ],
+    "false_flags": [
+     4,
+     36
+    ],
+    "comparison_misses_caught": [
+     0,
+     5
+    ],
+    "arithmetic_misses_caught": [
+     0,
+     3
+    ]
+   },
+   "c": {
+    "caught": [
+     11,
+     18
+    ],
+    "false_flags": [
+     4,
+     36
+    ],
+    "comparison_misses_caught": [
+     1,
+     5
+    ],
+    "arithmetic_misses_caught": [
+     0,
+     3
+    ]
+   },
+   "d": {
+    "caught": [
+     10,
+     18
+    ],
+    "false_flags": [
+     4,
+     36
+    ],
+    "comparison_misses_caught": [
+     0,
+     5
+    ],
+    "arithmetic_misses_caught": [
+     0,
+     3
+    ]
+   }
+  },
+  "justified": {
+   "statements": 864,
+   "pairs": 432,
+   "caught_bare": [
+    180,
+    216
+   ],
+   "caught_justified": [
+    196,
+    216
+   ],
+   "false_flags_bare": [
+    4,
+    216
+   ],
+   "false_flags_justified": [
+    4,
+    216
+   ],
+   "lost": 1,
+   "gained": 17
+  }
+ },
  "sources": {
   "actions": "experiments/2026-11-20-closing-writeup/results/actions.json (actions.py)",
   "labels": "experiments/2026-11-18-rely1-m1/results/labels_a.jsonl, labels_b.jsonl, labeller_comparison.json",
@@ -1854,6 +2156,7 @@
   "kev_pilot": "experiments/2026-11-18-rely1-m1/results/kev_pilot.json and kev_pilot_folds/",
   "designs": "experiments/2026-11-18-rely1-m1/results/designs.json",
   "uncaught_38": "results/uncaught_38_table.json and _types.json, copied from branch rely/uncaught-38 at 1453956",
+  "addendum_2026_11_27": "experiments/2026-11-27-statement-types/results/by_type.json; experiments/2026-11-27-computed-claims/check1/check1.json, check3/results.json, presentation/results.json, justified/results.json, justified/items.jsonl and justified/jev_scores.json",
   "first_post": "experiments/2026-10-28-airline-veto, 2026-10-28-claims-check, 2026-11-05-airline-holdout, 2026-11-05-judges-other-providers, 2026-11-05-model-drafted-rules, 2026-10-25-docent-vs-oracle (results/)"
  },
  "status": "PROVISIONAL, MODEL-LABELLED. This week's figures are train and dev only; the two test splits are sealed and only counted. Exception: first_post holds the first post's published aggregates over both airline captures; M0 later drew the sealed test actions from those captures (unseen-task from both, repeat-task from the second), so these figures are not independent of the sealed sets. No per-action test result is read here.",

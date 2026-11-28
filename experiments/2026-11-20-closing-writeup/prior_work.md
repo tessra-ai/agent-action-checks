@@ -1,6 +1,6 @@
-# Prior work: twelve papers, read in full
+# Prior work: fifteen papers, read in full
 
-Papers 1–8 read 2026-11-20 and papers 9–12 read on 2026-11-20 after M4, from the full arXiv PDFs, converted to text. Every statement below points to the
+Papers 1–8 read 2026-11-20 and papers 9–12 read on 2026-11-20 after M4, from the full arXiv PDFs, converted to text. Papers 13–15 were read on 2026-11-27 for the post's addendum, each by a subagent from the full PDF (the reports are in experiments/2026-11-27-computed-claims/check2/log/). Every statement below points to the
 section that supports it, with a short quote in quotation marks. Every quote was checked
 mechanically against the paper's text. Statements that could not be pointed to were cut.
 Statements of the form *does not* rest on the paper's own scope, method or limitations section,
@@ -451,10 +451,108 @@ not the idea.
 
 ---
 
+## 13. "What Can't Jev Decide? Probing the Limits of One-Pass Decision Models"
+
+Yang, Li, Zhang, Ma, Wang, Wei, Ye, Cai, Hariri, Chaudhary, Han (Case Western Reserve, NII LLMC,
+Georgia Tech, Columbia). arXiv 2610.24929, v1 (18 Oct 2026, the only version).
+
+**Status: read in full** (v1: sections 1–7, Limitations, Appendices A–B). Read by a subagent for
+the addendum; the quotes were checked mechanically against the text.
+
+**What it does**
+- Asks what a one-pass decision model cannot decide: "We ask what such a model cannot decide", and
+  finds that "Jev cannot make a decision" an LLM makes only by writing out intermediate steps
+  (Abstract).
+- Lookup is not the problem: "Jev finds and selects records" "without error up to 20k tokens and 64
+  options" (Abstract).
+- Chained state is: after 16 join or leave updates, with lengths and the other users' records held
+  fixed, "accuracy at k = 16 stays at 64%" (§3.4).
+- Checking a stated summary against a log, the task nearest to checking an agent's statement
+  against records: "Jev cannot tell a correct summary" from a stale one. It accepts most correct
+  summaries "but rejects only 62% of stale ones over all" lengths (§3.5).
+- Its conclusion on division of labour: one-pass decision models are "best used as fast selectors
+  over a state" "that a reasoning model has computed and checked" (§7).
+
+**What it does not do**
+- No training on such decisions. Whether "training on such decisions" "can move the limit" is left
+  open (§7).
+- No agent statements or tool records. A search of the text finds no τ²-bench, customer-service
+  agent or tool-record setting; the items are isolated decisions.
+
+**Relation to this work (my reading).** It is the closest measurement of the limit the addendum
+ran into: stock Jev checks lookups and single comparisons against records well, and statements that
+need arithmetic poorly. It tests synthetic logs and benchmark items, not agent statements against
+tool records, and it trains nothing, so it does not say whether a fine-tune would move the limit.
+
+## 14. ThinkJev: "ThinkJev: One Thought, Every Budget for Calibrated Typed Decisions"
+
+Ding, Yang, Liu (Fujian Bosssoft). arXiv 2610.37732, v1 (27 Oct 2026, the only version).
+
+**Status: read in full** (v1: sections 1–7, Appendices A–F). Read by a subagent for the addendum;
+the quotes were checked mechanically against the text.
+
+**What it does**
+- Compares a one-pass readout of option letters ("System 1") with the same readout after a thought
+  of up to a fixed token budget ("System 2"), on generated decision families with labels computed
+  by code: date arithmetic, conditional counting, chained rules, multi-step arithmetic and others
+  (§1, §4, Appendix B).
+- It picks those families because "One vendor lists exactly these as weak spots of its decision
+  model" (§1).
+- On Qwen3.5-27B, for date comparison and multi-step arithmetic, "System 2 answers 99.0% and 100.0%
+  of them correctly, against 35.5% and 37.5% for System 1" (§5.2).
+- Gates thinking on calibrated one-pass confidence, with an early stop at token checkpoints (§3).
+
+**What it does not do**
+- "ThinkJev trains nothing." (§2)
+- Its fitted temperatures and thresholds "are not expected to transfer across domains", and "a
+  deployment needs labeled decisions from its own domain" (§6).
+- No agent statements or tool records: a search of the text finds none.
+
+**Relation to this work (my reading).** It shows on code-labelled date and arithmetic decisions what
+the addendum's scripted test shows for stock Jev: a one-pass answer is weak where a short
+calculation is needed, and a thinking pass on the same model is not. It does not test Jev on its
+own families, and it does not test agent statements.
+
+## 15. Evidence audit: "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist"
+
+Tang, Zheng (Northeastern). arXiv 2609.32160, v1 (26 Sep 2026, the only version).
+
+**Status: read in full** (v1: all sections, tables, Appendices A–B and the reference list). Read by
+a subagent for the addendum; the quotes were checked mechanically against the text. It is a review
+of other papers and runs no experiments of its own.
+
+**What it does**
+- Reports, across the papers it reviews, that a one-pass decision model's interface matters for
+  computation: "this limitation matters on multi-step arithmetic and derivation checking [12, 39]"
+  (§7, "Decisions that need computation"); one suggested cause is that "the TDM interface provides
+  no explicit iterative or generated intermediate computation" (§5).
+- On cascades it reports that "when the stronger model shares the TDM's errors escalation recovers
+  little". In rubric judging, "LLM judges repeat Jev's wrong answer in 96% of their verdicts on its"
+  12 "most confident errors per graded panel (84 pairs)", and "a replayed cross-fitted cascade gains
+  at most 1.5 points on average over the best single judge" (§5, citing its reference [53], Rao and
+  Callison-Burch).
+
+**What it does not do**
+- It runs nothing itself; its figures are other papers' results.
+- It lists decomposition as untested: "Decomposing a hard decision into atomic questions may help",
+  "but the resulting error propagation and cost trade-off have not been measured" (§7).
+
+**Relation to this work (my reading).** Two points bear on the post. First, the cascade: the
+finding that a Jev-first cascade adds little when the fallback repeats Jev's errors comes from
+rubric judging, through this review; I have not read the source ([53], under *Cited but not read*).
+In this work the fallback is the two frontier labellers whose consensus also made the labels, so
+errors they share with each other would not show in its numbers. Second, decomposition: the
+addendum's split-into-single-claims test is one small measurement of it on agent statements, and
+it did not help.
+
 ## Cited but not read
 
-- **Not read:** Rao and Callison-Burch (2026b), a Jev-first cascade replayed against cheap LLM rubric
-  judges; Jung et al. (2025), *Trust or escalate*; Xu et al. (2025), routing uncertain reward-model
+- **Not read:** Rao and Callison-Burch, "JEV vs. LLMs as Rubric Judges: Cheaper, Faster, and Wrong in
+  the Same Places" (arXiv 2609.29769), the source of the cascade figures that §15 reports, which are
+  known here only as that review states them. It is probably the "Rao and Callison-Burch (2026b)"
+  that §9 cites, a Jev-first cascade replayed against cheap LLM rubric judges; I have not checked
+  that they are the same paper.
+- **Also not read:** Jung et al. (2025), *Trust or escalate*; Xu et al. (2025), routing uncertain reward-model
   comparisons to a strong judge; FrugalGPT. All are cited by §9 as earlier or concurrent cascades.
   Skipped because the post no longer claims anything about the cascade's novelty, so they cannot
   change a claim.
@@ -486,4 +584,9 @@ not the idea.
   escalate the rest, cut-off set on local labels) with held-out and prospective tests (§9), and cites
   earlier cascades. This work applies it to pre-execution checks of agent actions, which that paper
   leaves untested, without a held-out test of its own.
+- **Added 27 November: one-pass limits are documented, not new.** §13–§15 report that one-pass
+  decision models are weak where a decision needs intermediate computation, and that a thinking pass
+  fixes most of it (§14). The addendum's scripted test adds a measurement of the same limit on
+  agent statements checked against τ²-bench records, not a new finding about decision models. The
+  cascade figure in §15 is second-hand: its source is under *Cited but not read*.
 - **Still not read:** the cascade papers listed under *Cited but not read*.

@@ -217,7 +217,7 @@ It does not show that a small open model cannot learn this.
 ## Prior work
 
 I read twelve papers in full. What each does and does not do, with the section behind every
-statement, is in [prior_work.md](https://github.com/tessra-ai/agent-action-checks/blob/main/experiments/2026-11-20-closing-writeup/prior_work.md).
+statement, is in [prior_work.md](https://github.com/tessra-ai/agent-action-checks/blob/rely/m0-spec/experiments/2026-11-20-closing-writeup/prior_work.md).
 
 - **[JevAct](https://arxiv.org/abs/2610.38620)** is the closest. It gates τ²-bench write calls
   before they run, with GPT-4.1 among its agents, and a decision model answers compiled yes/no
@@ -265,7 +265,21 @@ statement, is in [prior_work.md](https://github.com/tessra-ai/agent-action-check
   judges it evaluated exceeded an AUROC of 0.65, against a task-disjoint AUROC of 0.83 for cheap TF-IDF detectors, after
   the fact, on public τ²-bench runs.
 
-Among the twelve papers I read, I found no reported pre-execution check of the agent's statements
+*Added 27 November, for the addendum below; each read in full:*
+
+- **[What Can't Jev Decide?](https://arxiv.org/abs/2610.24929)** finds that Jev selects records
+  without error but cannot make a decision that needs written-out intermediate steps, and cannot
+  tell a correct summary of a log from a stale one. It is the closest measurement of the limit in
+  the addendum; it trains nothing and tests no agent statements.
+- **[ThinkJev](https://arxiv.org/abs/2610.37732)** compares a one-pass answer with the same model
+  after a thought, under a token budget, on code-labelled date and arithmetic decisions: thinking
+  fixes most of what one pass gets wrong. It trains nothing and tests no agent statements.
+- **[An evidence audit of decision models](https://arxiv.org/abs/2609.32160)**, a review without
+  experiments, reports weakness on multi-step arithmetic and, from a paper I have not read, that a
+  Jev-first cascade recovers little when the stronger judge repeats Jev's errors. It also lists
+  splitting a decision into atomic questions as unmeasured.
+
+Among the twelve papers I read for the post, I found no reported pre-execution check of the agent's statements
 against the records; Cao et al. check them after the run. None compares two narrow questions with a
 broad judge on the same actions, though Wu et al. argue for narrow checks. The cascade is not mine:
 it is JEV-as-a-Judge's design, applied here to agent actions before they run.
@@ -274,12 +288,18 @@ it is JEV-as-a-Judge's design, applied here to agent actions before they run.
 
 - **A held-out test.** The design was shaped on this data. The test should score against the good
   and bad rulings, not against frontier labels, so the frontier layer is not graded by itself.
+  Still not run as of 27 November.
 - **The refund-method rule and a narrow question for skipped steps,** neither measured.
 - **True but misleading statements.** One example so far, and no cheap way to find more.
 - **A fair test of a small open model,** with more and real data.
 - **Current agents.** These are GPT-4.1-family agents; public τ²-bench runs from current agents
   are the obvious next source.
 - **Related papers I have not read,** listed in prior_work.md.
+- **Three of Jev's real misses with no explanation** (added 27 November): a refund-eligibility
+  claim (P021.S3), a "booked within 24 hours" claim about a booking made days earlier (P066.S3) and
+  an "upcoming" reservation whose flights had flown (P058.S2).
+- **Whether the near-deadline failure is a calendar-day shortcut or a failure to compute elapsed
+  time** (added 27 November). The scripted test cannot tell them apart, because "now" was fixed.
 
 ## Limits
 
@@ -311,9 +331,82 @@ is in its results/uncaught_38_table.json and results/uncaught_38_types.json).
 Labelling ran on subscriptions; the paid calls were Jev's, $0.08 in all, and the GPU time for the
 fine-tune.
 
+## Addendum, 27 November: What a cheap decision model can and cannot check
+
+*Added after publication. Above, only three things changed: the prior-work list (three papers
+added, and its link to prior_work.md fixed), "What is still open", and one sentence in the
+disclosure.*
+
+After this post I looked once more for a model to build in this problem: a small decision model
+trained to check the statements that need a calculation. I did not find a case for one.
+
+**The scripted test.** I generated 2,016 agent statements from the τ²-bench airline and retail
+databases, in the same packet format and with the same question as the real ones. Code sets each
+label: a statement is true, or false in exactly one computed fact that the customer's yes depends
+on. Stock Jev scored them.
+
+| What checking the statement needs | Contradictions caught | False flags | AUC |
+|---|---|---|---|
+| A lookup | 144 of 144 | 0 of 144 | 1.00 |
+| One comparison or rule (the 24-hour window, the cheapest fare, a count, refund eligibility)† | 337 of 396 | 4 of 396 | 0.99 |
+| Arithmetic on amounts or dates (sums, differences, day counts) | 64 of 348 | 61 of 348 | 0.47 |
+| The 24-hour window, booked the day before "now"\* | 0 of 14 | | |
+
+\* From a second scripted set of 864 statements (below). Its false 24-hour items booked the
+previous day were all missed, with and without stated reasons; of those booked earlier, 21 of 22
+were caught bare and 22 of 22 with reasons.
+
+† Without one template ("the flight has not departed"), whose records give the label away: an
+empty same-day flight search marks a past flight. With it, 372 of 432 were caught.
+
+**How that matches the real statements.** Of the 21 real contradictions, 18 need a computation to
+check, and 10 of those are about dates. Stock Jev caught 10 of the 18 (with 9 false flags among the
+100 computation statements both labellers called true) and 6 of the 10 date ones. Labeller A run in
+one pass, with no reasoning, caught 17 of the 18 with none of those 100 flagged. It is the same
+model as one of the two labellers whose agreement defines the truth, so that figure flatters it.
+
+**What did not help.** On the 18 real computed contradictions and 36 matched computation
+statements both labellers called true, I rescored stock Jev four ways: one statement per packet,
+the records cut to the lookups the sentence names, the sentence split into single claims by a
+model that saw no labels, and both together. Catches stayed between 9 and 11 of 18, with 3 or 4
+false flags of 36. Of the 5 comparison misses, 1 was caught in one condition; none of the 3
+arithmetic misses was. Stating true reasons before the conclusion did not hide errors either: on
+216 scripted contradictions, shown bare and with true facts first, Jev caught 180 bare and 196
+with reasons, with 4 false flags of 216 each. One contradiction caught bare was missed with
+reasons; 17 went the other way.
+
+**What it means for the design.** Jev is not the layer that catches statements that need
+calculating. In design A, those catches come from the frontier layer, for the statements Jev is
+unsure enough to pass on. How many of Jev's calculation errors it passes on was not measured.
+
+**Where it is.** The scripted set, its generator and seed, and Jev's scores are in
+[2026-11-27-computed-claims/check3](https://github.com/tessra-ai/agent-action-checks/tree/rely/m0-spec/experiments/2026-11-27-computed-claims/check3). A corrected generator
+is in [check4](https://github.com/tessra-ai/agent-action-checks/tree/rely/m0-spec/experiments/2026-11-27-computed-claims/check4), and the reasons test is in
+[justified](https://github.com/tessra-ai/agent-action-checks/tree/rely/m0-spec/experiments/2026-11-27-computed-claims/justified). Each folder rebuilds its requests from the
+τ²-bench data, so another model can be scored on the same items. The real-statement checks are in
+[2026-11-27-statement-types](https://github.com/tessra-ai/agent-action-checks/tree/rely/m0-spec/experiments/2026-11-27-statement-types) and the same computed-claims folder.
+
+**Caveats.**
+- Scripted labels are set by code, not by a model. The check 3 report documents exceptions: in 6
+  items the proposed call could not go through as written (2 of them likely mislabelled), and 16
+  of the 72 upcoming-trip items depend on whether a partly flown trip counts as upcoming.
+  Real-statement labels are the two frontier models' consensus, and no person has reviewed them.
+- Which real statements "need a computation" is a model's reading of each one, not a code label.
+- I chose the grouping of scripted templates into "one comparison or rule" and "arithmetic" after
+  seeing the first results.
+- The near-deadline finding came from looking at per-item scores, not from a planned analysis. It
+  matches 2 real misses, both about one reservation.
+- 4 of the 8 arithmetic templates score below chance across their whole 95% interval, and I cannot
+  explain it.
+- Nothing was run on the held-out sets.
+
 ## Disclosure
 
 Tessra builds deterministic policy checks for agent actions: the first of the three questions. AI
 models labelled this week's data and helped write the code and this post, and the same model family as one labeller wrote
 118 of the 157 planted training contradictions kept and checked every planted edit; a script made the
-other 39 by swapping values.
+other 39 by swapping values. For the addendum, Claude subagents typed the real statements, read
+the three new papers and split sentences into claims without seeing labels; Claude wrote the
+generators and analysis code; OpenAI's Codex CLI reviewed every change before it was committed.
+The only new model scoring was stock Jev's: the one-pass frontier figure reuses a run of labeller A
+from before the post. Nothing was trained.
