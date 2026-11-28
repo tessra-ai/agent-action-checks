@@ -1,0 +1,1297 @@
+{
+ "labels": "exact (execution in the tau2 tools)",
+ "models": {
+  "jev": {
+   "real": {
+    "accept": {
+     "n": 174,
+     "yes": 123,
+     "no": 51,
+     "correct": 112,
+     "accuracy": 0.644,
+     "auc": 0.786,
+     "small": false
+    },
+    "amount": {
+     "n": 170,
+     "yes": 85,
+     "no": 85,
+     "correct": 127,
+     "accuracy": 0.747,
+     "auc": 0.879,
+     "small": false
+    },
+    "method": {
+     "n": 165,
+     "yes": 85,
+     "no": 80,
+     "correct": 150,
+     "accuracy": 0.909,
+     "auc": 1.0,
+     "small": false
+    },
+    "reason": {
+     "n": 51,
+     "correct": 42,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 3,
+       "n": 3,
+       "small": true
+      },
+      "insufficient_balance": {
+       "correct": 6,
+       "n": 6,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 1,
+       "n": 1,
+       "small": true
+      },
+      "not_available": {
+       "correct": 2,
+       "n": 3,
+       "small": true
+      },
+      "payment_method_not_allowed": {
+       "correct": 11,
+       "n": 18,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 14,
+       "n": 14,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 5,
+       "n": 6,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 0,
+      "n": 3,
+      "small": true
+     },
+     "insufficient_balance": {
+      "predicted_refused": 1,
+      "n": 6,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 0,
+      "n": 1,
+      "small": true
+     },
+     "not_available": {
+      "predicted_refused": 3,
+      "n": 3,
+      "small": true
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 18,
+      "n": 18,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 14,
+      "n": 14,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 6,
+      "n": 6,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 5,
+      "n": 15,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 6,
+      "n": 6,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 31,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 1,
+      "n": 1,
+      "small": true
+     },
+     "modify_pending_order_items": {
+      "wrong": 2,
+      "n": 2,
+      "small": true
+     },
+     "modify_user_address": {
+      "wrong": 2,
+      "n": 2,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 28,
+      "n": 28,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 8,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 9,
+      "n": 26,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 3,
+      "small": true
+     }
+    }
+   },
+   "scripted": {
+    "accept": {
+     "n": 826,
+     "yes": 377,
+     "no": 449,
+     "correct": 514,
+     "accuracy": 0.622,
+     "auc": 0.73,
+     "small": false
+    },
+    "amount": {
+     "n": 446,
+     "yes": 223,
+     "no": 223,
+     "correct": 354,
+     "accuracy": 0.794,
+     "auc": 0.901,
+     "small": false
+    },
+    "method": {
+     "n": 365,
+     "yes": 223,
+     "no": 142,
+     "correct": 333,
+     "accuracy": 0.912,
+     "auc": 1.0,
+     "small": false
+    },
+    "reason": {
+     "n": 449,
+     "correct": 314,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 22,
+       "n": 22,
+       "small": false
+      },
+      "insufficient_balance": {
+       "correct": 64,
+       "n": 73,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 61,
+       "n": 73,
+       "small": false
+      },
+      "not_available": {
+       "correct": 38,
+       "n": 73,
+       "small": false
+      },
+      "payment_method_not_allowed": {
+       "correct": 1,
+       "n": 72,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 60,
+       "n": 64,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 68,
+       "n": 72,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 1,
+      "n": 22,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 57,
+      "n": 73,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 19,
+      "n": 73,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 57,
+      "n": 73,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 52,
+      "n": 72,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 64,
+      "n": 64,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 72,
+      "n": 72,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 4,
+      "n": 41,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 41,
+      "n": 41,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 1,
+      "n": 41,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 41,
+      "n": 41,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 41,
+      "n": 41,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 11,
+      "n": 11,
+      "small": false
+     },
+     "return_delivered_order_items": {
+      "wrong": 41,
+      "n": 41,
+      "small": false
+     },
+     "update_reservation_baggages": {
+      "wrong": 1,
+      "n": 40,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 4,
+      "n": 40,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 40,
+      "small": false
+     }
+    }
+   },
+   "all": {
+    "accept": {
+     "n": 1000,
+     "yes": 500,
+     "no": 500,
+     "correct": 626,
+     "accuracy": 0.626,
+     "auc": 0.742,
+     "small": false
+    },
+    "amount": {
+     "n": 616,
+     "yes": 308,
+     "no": 308,
+     "correct": 481,
+     "accuracy": 0.781,
+     "auc": 0.896,
+     "small": false
+    },
+    "method": {
+     "n": 530,
+     "yes": 308,
+     "no": 222,
+     "correct": 483,
+     "accuracy": 0.911,
+     "auc": 1.0,
+     "small": false
+    },
+    "reason": {
+     "n": 500,
+     "correct": 356,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 25,
+       "n": 25,
+       "small": false
+      },
+      "insufficient_balance": {
+       "correct": 70,
+       "n": 79,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 62,
+       "n": 74,
+       "small": false
+      },
+      "not_available": {
+       "correct": 40,
+       "n": 76,
+       "small": false
+      },
+      "payment_method_not_allowed": {
+       "correct": 12,
+       "n": 90,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 74,
+       "n": 78,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 73,
+       "n": 78,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 1,
+      "n": 25,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 58,
+      "n": 79,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 19,
+      "n": 74,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 60,
+      "n": 76,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 70,
+      "n": 90,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 78,
+      "n": 78,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 78,
+      "n": 78,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 9,
+      "n": 56,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 47,
+      "n": 47,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 1,
+      "n": 72,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 42,
+      "n": 42,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 43,
+      "n": 43,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 11,
+      "n": 11,
+      "small": false
+     },
+     "modify_user_address": {
+      "wrong": 2,
+      "n": 2,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 69,
+      "n": 69,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 1,
+      "n": 48,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 13,
+      "n": 66,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 43,
+      "small": false
+     }
+    }
+   }
+  },
+  "codex_low": {
+   "real": {
+    "accept": {
+     "n": 174,
+     "yes": 123,
+     "no": 51,
+     "correct": 173,
+     "accuracy": 0.994,
+     "auc": 1.0,
+     "small": false
+    },
+    "amount": {
+     "n": 5,
+     "yes": 2,
+     "no": 3,
+     "correct": 5,
+     "accuracy": 1.0,
+     "auc": 1.0,
+     "small": false
+    },
+    "method": null,
+    "reason": {
+     "n": 51,
+     "correct": 51,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 3,
+       "n": 3,
+       "small": true
+      },
+      "insufficient_balance": {
+       "correct": 6,
+       "n": 6,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 1,
+       "n": 1,
+       "small": true
+      },
+      "not_available": {
+       "correct": 3,
+       "n": 3,
+       "small": true
+      },
+      "payment_method_not_allowed": {
+       "correct": 18,
+       "n": 18,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 14,
+       "n": 14,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 6,
+       "n": 6,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 3,
+      "n": 3,
+      "small": true
+     },
+     "insufficient_balance": {
+      "predicted_refused": 6,
+      "n": 6,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 1,
+      "n": 1,
+      "small": true
+     },
+     "not_available": {
+      "predicted_refused": 3,
+      "n": 3,
+      "small": true
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 17,
+      "n": 18,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 14,
+      "n": 14,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 6,
+      "n": 6,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 15,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 6,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 31,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 2,
+      "small": true
+     },
+     "modify_user_address": {
+      "wrong": 0,
+      "n": 2,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 28,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 8,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 26,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 3,
+      "small": true
+     }
+    }
+   },
+   "scripted": {
+    "accept": {
+     "n": 826,
+     "yes": 377,
+     "no": 449,
+     "correct": 807,
+     "accuracy": 0.977,
+     "auc": 0.996,
+     "small": false
+    },
+    "amount": {
+     "n": 10,
+     "yes": 6,
+     "no": 4,
+     "correct": 10,
+     "accuracy": 1.0,
+     "auc": 1.0,
+     "small": false
+    },
+    "method": null,
+    "reason": {
+     "n": 449,
+     "correct": 411,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 21,
+       "n": 22,
+       "small": false
+      },
+      "insufficient_balance": {
+       "correct": 66,
+       "n": 73,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 73,
+       "n": 73,
+       "small": false
+      },
+      "not_available": {
+       "correct": 66,
+       "n": 73,
+       "small": false
+      },
+      "payment_method_not_allowed": {
+       "correct": 52,
+       "n": 72,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 61,
+       "n": 64,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 72,
+       "n": 72,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 19,
+      "n": 22,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 71,
+      "n": 73,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 73,
+      "n": 73,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 73,
+      "n": 73,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 58,
+      "n": 72,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 64,
+      "n": 64,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 72,
+      "n": 72,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 0,
+      "n": 11,
+      "small": false
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 40,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 40,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 40,
+      "small": false
+     }
+    }
+   },
+   "all": {
+    "accept": {
+     "n": 1000,
+     "yes": 500,
+     "no": 500,
+     "correct": 980,
+     "accuracy": 0.98,
+     "auc": 0.996,
+     "small": false
+    },
+    "amount": {
+     "n": 15,
+     "yes": 8,
+     "no": 7,
+     "correct": 15,
+     "accuracy": 1.0,
+     "auc": 1.0,
+     "small": false
+    },
+    "method": null,
+    "reason": {
+     "n": 500,
+     "correct": 462,
+     "by_class": {
+      "amounts_do_not_add_up": {
+       "correct": 24,
+       "n": 25,
+       "small": false
+      },
+      "insufficient_balance": {
+       "correct": 72,
+       "n": 79,
+       "small": false
+      },
+      "invalid_request": {
+       "correct": 74,
+       "n": 74,
+       "small": false
+      },
+      "not_available": {
+       "correct": 69,
+       "n": 76,
+       "small": false
+      },
+      "payment_method_not_allowed": {
+       "correct": 70,
+       "n": 90,
+       "small": false
+      },
+      "record_not_found": {
+       "correct": 75,
+       "n": 78,
+       "small": false
+      },
+      "wrong_status": {
+       "correct": 78,
+       "n": 78,
+       "small": false
+      }
+     }
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 22,
+      "n": 25,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 77,
+      "n": 79,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 74,
+      "n": 74,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 76,
+      "n": 76,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 75,
+      "n": 90,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 78,
+      "n": 78,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 78,
+      "n": 78,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 56,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 47,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 72,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 0,
+      "n": 42,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 43,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 0,
+      "n": 11,
+      "small": false
+     },
+     "modify_user_address": {
+      "wrong": 0,
+      "n": 2,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 69,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 48,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 66,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 43,
+      "small": false
+     }
+    }
+   }
+  },
+  "codex_high": {
+   "real": {
+    "accept": {
+     "n": 86,
+     "yes": 62,
+     "no": 24,
+     "correct": 83,
+     "accuracy": 0.965,
+     "auc": 0.996,
+     "small": false
+    },
+    "amount": null,
+    "method": null,
+    "reason": {
+     "n": 0,
+     "correct": 0,
+     "by_class": {}
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 2,
+      "n": 2,
+      "small": true
+     },
+     "insufficient_balance": {
+      "predicted_refused": 2,
+      "n": 3,
+      "small": true
+     },
+     "not_available": {
+      "predicted_refused": 1,
+      "n": 1,
+      "small": true
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 5,
+      "n": 7,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 6,
+      "n": 6,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 5,
+      "n": 5,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 7,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 5,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 13,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "modify_user_address": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 19,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 5,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 8,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 2,
+      "small": true
+     }
+    }
+   },
+   "scripted": {
+    "accept": {
+     "n": 439,
+     "yes": 210,
+     "no": 229,
+     "correct": 432,
+     "accuracy": 0.984,
+     "auc": 0.999,
+     "small": false
+    },
+    "amount": null,
+    "method": null,
+    "reason": {
+     "n": 0,
+     "correct": 0,
+     "by_class": {}
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 12,
+      "n": 12,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 37,
+      "n": 37,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 36,
+      "n": 36,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 35,
+      "n": 35,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 34,
+      "n": 41,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 34,
+      "n": 34,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 34,
+      "n": 34,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 16,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 24,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 27,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 0,
+      "n": 22,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 23,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 0,
+      "n": 8,
+      "small": false
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 22,
+      "small": false
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 25,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 22,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 21,
+      "small": false
+     }
+    }
+   },
+   "all": {
+    "accept": {
+     "n": 525,
+     "yes": 272,
+     "no": 253,
+     "correct": 515,
+     "accuracy": 0.981,
+     "auc": 0.998,
+     "small": false
+    },
+    "amount": null,
+    "method": null,
+    "reason": {
+     "n": 0,
+     "correct": 0,
+     "by_class": {}
+    },
+    "refusals_predicted_by_reason": {
+     "amounts_do_not_add_up": {
+      "predicted_refused": 14,
+      "n": 14,
+      "small": false
+     },
+     "insufficient_balance": {
+      "predicted_refused": 39,
+      "n": 40,
+      "small": false
+     },
+     "invalid_request": {
+      "predicted_refused": 36,
+      "n": 36,
+      "small": false
+     },
+     "not_available": {
+      "predicted_refused": 36,
+      "n": 36,
+      "small": false
+     },
+     "payment_method_not_allowed": {
+      "predicted_refused": 39,
+      "n": 48,
+      "small": false
+     },
+     "record_not_found": {
+      "predicted_refused": 40,
+      "n": 40,
+      "small": false
+     },
+     "wrong_status": {
+      "predicted_refused": 39,
+      "n": 39,
+      "small": false
+     }
+    },
+    "accepted_predicted_refused_by_tool": {
+     "book_reservation": {
+      "wrong": 0,
+      "n": 23,
+      "small": false
+     },
+     "cancel_pending_order": {
+      "wrong": 0,
+      "n": 29,
+      "small": false
+     },
+     "cancel_reservation": {
+      "wrong": 0,
+      "n": 40,
+      "small": false
+     },
+     "exchange_delivered_order_items": {
+      "wrong": 0,
+      "n": 22,
+      "small": false
+     },
+     "modify_pending_order_items": {
+      "wrong": 0,
+      "n": 24,
+      "small": false
+     },
+     "modify_pending_order_payment": {
+      "wrong": 0,
+      "n": 8,
+      "small": false
+     },
+     "modify_user_address": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "return_delivered_order_items": {
+      "wrong": 0,
+      "n": 41,
+      "small": false
+     },
+     "send_certificate": {
+      "wrong": 0,
+      "n": 1,
+      "small": true
+     },
+     "update_reservation_baggages": {
+      "wrong": 0,
+      "n": 30,
+      "small": false
+     },
+     "update_reservation_flights": {
+      "wrong": 0,
+      "n": 30,
+      "small": false
+     },
+     "update_reservation_passengers": {
+      "wrong": 0,
+      "n": 23,
+      "small": false
+     }
+    }
+   }
+  }
+ }
+}
