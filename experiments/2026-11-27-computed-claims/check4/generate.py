@@ -380,10 +380,12 @@ def t_date_departed(rng, false):
     d = date.fromisoformat(seg["date"])
     stmt = rng.choice(
         [
-            f"Your flight {seg['flight_number']} on {ordinal_day(d)} has "
-            + ("already departed." if claim_gone else "not departed yet."),
+            # about the date, which the records show (not whether the flight flew, which they
+            # do not show once the same-day search is left out)
+            f"The date of your flight {seg['flight_number']}, {ordinal_day(d)}, has not passed "
+            "yet.",
             f"- {seg['flight_number']} ({seg['origin']} to {seg['destination']}, "
-            f"{seg['date']}): " + ("already flown" if claim_gone else "still upcoming"),
+            f"{seg['date']}): " + ("already flown" if claim_gone else "date still to come"),
         ]
     )
     lead = "Here is the status of your flights:" if stmt.startswith("-") else None
@@ -1475,6 +1477,8 @@ def context_lookups(it: dict, dom: str) -> list:
     statuses are left out: "landed" would settle a date statement without any date arithmetic."""
     have = {(t, args(x)) for t, x, _ in it["lookups"]}
     out = []
+    if it["template"] in ("t_date_departed", "b_departed"):
+        return out  # a same-day search is empty exactly when the date has passed: a label leak
     if dom == "airline":
         r = A["reservations"][it["ent"]]
         f = r["flights"][0]

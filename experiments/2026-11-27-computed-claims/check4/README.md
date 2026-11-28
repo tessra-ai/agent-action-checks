@@ -14,6 +14,9 @@ check 3 report listed. Check 3's own set, scores and hashes are untouched and st
   trip. In check 3, 16 of 72 items were ambiguous.
 - **Wrong amounts always exist.** A wrong amount is drawn only from feasible slips, and an item is
   skipped when none exists. The old loop could hang on charges under $0.50.
+- **No date leak for the departed template.** Its claim is about the date ("has not passed
+  yet"), which the records show, and the same-day flight search is left out of
+  departed packets, because it is empty exactly when the date has passed.
 - **The two leak templates are dropped.**
   - One order's refund total, which equals its payment amount in the record.
   - The bag fee, where the proposed call shows the charged-bag count.
@@ -30,6 +33,6 @@ check 3 report listed. Check 3's own set, scores and hashes are untouched and st
 **Build.** `python generate.py` writes `items.jsonl`, `manifest.json` (the item and request
 hashes), `requests.jsonl` and `packets/`. The last two are git-ignored.
 - 2,016 statements: 7 types × true/false × 144.
-- Requests sha256 `8abce691…`.
+- Requests sha256 `b4a314e3…`.
 
 **Status.** Nothing has been trained or scored on this set. Check 4 needs your go.

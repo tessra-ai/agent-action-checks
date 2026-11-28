@@ -305,3 +305,16 @@ templates, where stock Jev has no signal. Held-out-entity gains there are measur
 
 **Rebuilt locally, not committed** (git-ignored): `packets/`, `requests.jsonl`, raw replies in
 `runs/`.
+
+## Added later: a label leak in the departed template
+
+Found during the justified-claims test, after this report was committed.
+- **The leak.** Every airline packet gets a same-day flight search on the first leg. For a flight
+  whose date has passed, that search comes back empty. So in the departed template ("flight has
+  not departed"), an empty search marks every false item, and a model can read the label off it
+  without comparing any dates.
+- **What it means here.** Jev's AUC of 1.000 on that template may partly reflect the leak, not
+  date checking. Read the departed row as an upper bound.
+- **Fix.** The check 4 and justified generators leave that lookup out for departed items. Check
+  3's set is left as committed.
+
