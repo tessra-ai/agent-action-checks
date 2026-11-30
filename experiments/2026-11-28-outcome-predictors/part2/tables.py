@@ -20,7 +20,7 @@ NAMES = {"jev": "Jev (stock)", "codex_low": "Frontier, reasoning low",
 
 def cell(c: int, n: int) -> str:
     if n == 0:
-        return "–"
+        return "-"
     s = f"{c}/{n} ({c / n:.0%})"
     return f"[{s}]" if n < 5 else s
 
@@ -43,6 +43,23 @@ def main():
         tot = [sum(q["source"] == s for q in qs.values()) for s in ("real", "scripted")]
         row(NAMES[m], f"{cov[0]}/{tot[0]}", f"{cov[1]}/{tot[1]}")
 
+    # the first run's amount and method answers, whose ids stated the label, against the re-run
+    _, leak = load(leaky=True)
+    out.append("\n**Amount and payment-method questions: first run (ids stated the label) against "
+               "the re-run under opaque ids. Only the re-run is used anywhere else.**\n")
+    row("Model", "Question", "Source", "First run (leaky ids)", "Re-run (opaque ids)")
+    row("---", "---", "---", "---", "---")
+    for m in NAMES:
+        for t in ("amount", "method"):
+            for src in ("real", "scripted"):
+                rs = [q for q in qs.values() if q["type"] == t and q["source"] == src]
+                cs = []
+                for P in (leak[m], pred[m]):
+                    got = [q for q in rs if q["qid"] in P]
+                    cs.append(cell(sum((P[q["qid"]] >= 0.5) == bool(q["label"]) for q in got),
+                                   len(got)))
+                row(NAMES[m], t, src, *cs)
+
     for src in ("real", "scripted"):
         sel = [q for q in qs.values() if q["source"] == src]
         out.append(f"\n**{src.capitalize()} calls: accuracy and AUC by question type**\n")
@@ -55,7 +72,7 @@ def main():
                 c = sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs)
                 a = auc([pred[m][q["qid"]] for q in rs if q["label"]],
                         [pred[m][q["qid"]] for q in rs if not q["label"]])
-                cells.append(cell(c, len(rs)) + (f", AUC {a:.3f}" if a is not None else ""))
+                cells.append(cell(c, len(rs)) + (f", AUC {a:.4f}" if a is not None else ""))
             row(t, *cells)
         cells = []
         for m in models:
@@ -72,7 +89,7 @@ def main():
         for q in sel:
             if q["type"] == "accept":
                 groups["accepted" if q["label"] else f"refused: {reason_of[q['call']]}"].append(q)
-        for g in ["accepted"] + sorted(k for k in groups if k != "accepted"):
+        for g in ["accepted", *sorted(k for k in groups if k != "accepted")]:
             cells = []
             for m in models:
                 rs = [q for q in groups[g] if q["qid"] in pred[m]]

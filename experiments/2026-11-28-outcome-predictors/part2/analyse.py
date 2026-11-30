@@ -5,6 +5,9 @@
 Labels are exact: they come from executing each call in the tau2 tools. Yes/no answers are read
 at p >= 0.5; AUC uses the probabilities. Reason answers: Jev's top class, the frontier model's
 stated class. Groups with fewer than 5 cases are marked too small to read.
+
+Amount and method answers come only from the re-run under opaque ids (opaque.py): in the first
+run those questions' ids stated the label. load(leaky=True) gives the first run's answers.
 """
 
 from __future__ import annotations
@@ -22,10 +25,10 @@ def auc(pos, neg):
     if not pos or not neg:
         return None
     w = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
-    return round(w / (len(pos) * len(neg)), 3)
+    return round(w / (len(pos) * len(neg)), 4)
 
 
-def load():
+def load(leaky: bool = False):
     man = json.loads((HERE / "manifest.json").read_text())
     qpath = HERE / "questions.jsonl"
     if hashlib.sha256(qpath.read_bytes()).hexdigest() != man["questions_sha256"]:
@@ -41,8 +44,46 @@ def load():
     for m in ("codex_low", "codex_high"):
         p = HERE / f"{m}_answers.json"
         if p.exists():
-            pred[m] = json.loads(p.read_text())["answers"]
+            d = json.loads(p.read_text())
+            if d.get("questions_sha256") != man["questions_sha256"]:
+                raise SystemExit(f"{p} was merged from another questions.jsonl")
+            pred[m] = d["answers"]
+    if not leaky:
+        pred = {m: opaque_money(m, P, qs, man) for m, P in pred.items()}
     return qs, pred
+
+
+MONEY = ("amount", "method")
+
+
+def opaque_money(m: str, P: dict, qs: dict, man: dict) -> dict:
+    """Drop the first run's amount and method answers (their ids stated the label) and use the
+    answers to the same questions asked under opaque ids, where they exist. Refuses opaque
+    results built from a different main question set."""
+    out = {k: v for k, v in P.items() if qs[k]["type"] not in MONEY}
+    om = json.loads((HERE / "opaque/manifest.json").read_text()) if (
+        HERE / "opaque/manifest.json").exists() else None
+    if om and om["source_questions_sha256"] != man["questions_sha256"]:
+        raise SystemExit("opaque/ was built from another questions.jsonl")
+    f = HERE / "opaque" / ("jev_scores.json" if m == "jev" else f"{m}_answers.json")
+    if om and f.exists():
+        d = json.loads(f.read_text())
+        if m == "jev" and d["requests_jev_sha256"] != om["requests_jev_sha256"]:
+            raise SystemExit("opaque/jev_scores.json is for other requests")
+        if d.get("questions_sha256") != om["questions_sha256"]:
+            raise SystemExit(f"{f} was merged from another opaque question set")
+        main = HERE / ("jev_scores.json" if m == "jev" else f"{m}_answers.json")
+        if not main.exists():
+            raise SystemExit(f"{f} exists but {main.name}, its first run, does not")
+        mm = json.loads(main.read_text())
+        if (mm.get("model"), mm.get("reasoning_effort")) != (d.get("model"),
+                                                            d.get("reasoning_effort")):
+            raise SystemExit(f"{f}: model or reasoning differs from {main.name}")
+        for k, v in d["answers"].items():
+            if qs[k]["type"] not in MONEY:
+                raise SystemExit(f"opaque answer for a non-money question {k}")
+            out[k] = v
+    return out
 
 
 def yn(rows, pred):

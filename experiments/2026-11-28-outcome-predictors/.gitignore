@@ -3,3 +3,6 @@ part2/runs/
 part2/requests_jev.jsonl
 part2/questions.jsonl
 __pycache__/
+part2/runs_opaque/
+part2/opaque/questions.jsonl
+part2/opaque/requests_jev.jsonl

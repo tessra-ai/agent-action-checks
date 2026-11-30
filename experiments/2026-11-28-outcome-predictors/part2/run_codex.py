@@ -2,6 +2,8 @@
 
     python run_codex.py --effort low    # lowest reasoning the model accepts; "none" is refused
     python run_codex.py --effort high     # reasoning on
+    python run_codex.py --effort low --set opaque   # opaque/questions.jsonl
+                                                    #   -> runs/opaque_codex_low
 
 Isolation as in experiments/2026-11-18-rely1-m1/labeller/run_codex.py: its own Codex home holding
 only a copy of the sign-in file; --ephemeral, --ignore-user-config, --ignore-rules; memories,
@@ -18,6 +20,7 @@ is logged (model, effort, CLI version, tokens; never a credential).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -172,12 +175,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--effort", required=True, choices=["low", "high"])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--set", choices=["main", "opaque"], default="main")
     a = ap.parse_args()
     CODEX_HOME.mkdir(exist_ok=True)
     shutil.copy2(Path("/root/.codex/auth.json"), CODEX_HOME / "auth.json")
-    qs = [json.loads(x) for x in (HERE / "questions.jsonl").read_text().splitlines()]
+    qfile = HERE / ("questions.jsonl" if a.set == "main" else "opaque/questions.jsonl")
+    qs = [json.loads(x) for x in qfile.read_text().splitlines()]
     bs = batches(qs)
-    out = HERE / f"runs/codex_{a.effort}"
+    out = HERE / ("runs/" + ("" if a.set == "main" else "opaque_") + f"codex_{a.effort}")
     pack = out / "pack"
     (out / "answers").mkdir(parents=True, exist_ok=True)
     pack.mkdir(parents=True, exist_ok=True)
@@ -187,9 +192,17 @@ def main():
     def one(i: int, b: list[dict]) -> None:
         name = f"b{i:04d}"
         ans = out / "answers" / f"{name}.json"
-        if ans.exists() or stop.is_set():
+        text = prompt(b)
+        psha = hashlib.sha256(text.encode()).hexdigest()
+        if ans.exists():
+            old = json.loads(ans.read_text())
+            # batches answered before this check was added carry no digest
+            if "prompt_sha256" in old and old["prompt_sha256"] != psha:
+                raise SystemExit(f"{ans}: answered for a different prompt; clear the run to redo")
             return
-        (pack / f"{name}.txt").write_text(prompt(b))
+        if stop.is_set():
+            return
+        (pack / f"{name}.txt").write_text(text)
         for n in range(1, 4):
             raw = out / "raw" / f"{name}.{n}"
             shutil.rmtree(raw, ignore_errors=True)
@@ -236,7 +249,8 @@ def main():
                 )
             if outcome == "ok":
                 ans.write_text(
-                    json.dumps({"model": model, "reasoning_effort": eff, "answers": got})
+                    json.dumps({"model": model, "reasoning_effort": eff, "prompt_sha256": psha,
+                                "answers": got})
                 )
                 return
             if outcome == "usage_limit":

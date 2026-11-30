@@ -156,4 +156,264 @@ Abbreviations used in the table:
 
 ## Part 2. Measurement on executed calls
 
-PART2_PLACEHOLDER
+### What was measured
+
+**Calls.** Every call carries an exact label from execution.
+
+- **Real calls: 174** (123 accepted, 51 refused). These are every write action in the train and dev splits of the three captures: retail docent-vs-oracle, airline veto, and airline holdout.
+  - The tasks have no stored initial state, so each call was re-run as follows: start from the domain's `db.json`, replay the conversation's earlier calls, then execute the call itself.
+  - The replay matched the recorded results for all 174 calls.
+  - The new outcome agrees with the captured outcome on 171 of 174. In the other 3, the capture's starting state differed from a clean replay. Two retail returns were already "return requested" from an earlier attempt, and one airline booking hit the harness's "Too many reservations".
+- **Scripted calls: 826** (377 accepted, 449 refused). These are templated write calls on the pristine database, with seed 20261128 and check 3's exclusions (the check 4 generator's reservation, order and user exclusions).
+  - The set is balanced across tools and refusal reasons where a reason can be reached.
+  - amounts_do_not_add_up reached only 22 calls, because only `book_reservation` can raise it.
+- **Refusal reasons:** 7 classes, defined from every `ValueError` the τ² airline and retail tools raise, and mapped by fixed regular expressions (`part2/common.py`).
+
+**Questions.** There are 2,646 typed questions, one per request, so that no question can reveal another's answer:
+
+| Type | What is asked | Asked of | Real | Scripted |
+|---|---|---|---|---|
+| accept | Will the system accept and carry it out? | every call | 174 | 826 |
+| reason | Which of the 7 classes will the refusal give? | refused calls | 51 | 449 |
+| amount | Will it charge or refund exactly $X? Asked once with the true X and once with a near-miss X. | accepted calls with a nonzero net money movement | 170 | 446 |
+| method | Will the money go to, or come from, method Y? Asked with a used method, and with an unused method on file where one exists. | the same calls | 165 | 365 |
+
+**What the money questions cover.** They are asked of 85 of 123 accepted real calls and 223 of 377 accepted scripted calls.
+- Most calls left out move no money at all. A return or an exchange only marks the order as requested, and passenger updates charge nothing.
+- The 11 scripted `modify_pending_order_payment` calls are the exception: they charge the new method and refund the old one, which nets to zero, so they get no money question.
+- Charge and refund are therefore not tested separately, and the money results do not cover returns, exchanges or payment swaps.
+
+**A leak, found by the review and fixed.** In the first run, the amount and payment-method question ids ended in `-amt-t`, `-amt-n`, `-pm-t` and `-pm-f`, which state the answer. Both kinds of model saw these ids.
+- Every amount and payment-method question was therefore asked again under random ids (`part2/opaque.py`), and **only the re-run is used in the results below**.
+- The first run's answers are kept and shown next to the re-run in the first table.
+- Accuracy was similar across the two runs: no model's correct count in any of these groups moved by more than 2. The runs differ in more than their ids, though: the re-run also reorders the questions and groups them into different batches. So this comparison does not isolate what the leak did. Individual answers did change (for Jev's real amount questions, 8 became right and 8 became wrong), and only the opaque re-run is used.
+- Accept and reason ids (`-acc`, `-rsn`) and the call ids carry no answer: accepted and refused calls are spread evenly across call numbers.
+
+**What each model saw:**
+- the records for every ID the call names, as they stood just before the call;
+- the tool's description and parameters, as τ² gives them to its agent;
+- the proposed call.
+
+It did **not** see the tool's source code, the result, or the written domain policy. The policy was left out because the backend does not enforce it.
+
+**The three models:**
+- **Stock Jev** (TypeSafe API). Typed noul questions, and a choice question for the reason.
+  - Paid: 4.37M input tokens for the first run ($0.18) and 1.75M for the opaque-id re-run of the money questions ($0.07); **$0.26** of the $2 cap in total.
+- **The frontier model through the Codex CLI, reasoning low.** The brief asked for reasoning off, but this model refuses "none" ("Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'"), so **low is the nearest available setting, not reasoning off**.
+  - It answered batches of 15 questions of one type, with no two questions from the same call in a batch.
+  - It ran on the ChatGPT subscription, read-only, in an isolated configuration.
+- **The same model, reasoning high.** Same setup.
+
+**Reading the numbers:**
+- Yes/no answers are read at p ≥ 0.5, and AUC uses the probabilities.
+- The labels are exact; the models' answers are not.
+- Cells in [brackets] have fewer than 5 cases and are too small to read.
+
+**Coverage (questions answered / questions asked)**
+
+| Model | real | scripted |
+| --- | --- | --- |
+| Jev (stock) | 560/560 | 2086/2086 |
+| Frontier, reasoning low | 560/560 | 2086/2086 |
+| Frontier, reasoning high | 560/560 | 2086/2086 |
+
+**Amount and payment-method questions: first run (ids stated the label) against the re-run under opaque ids. Only the re-run is used anywhere else.**
+
+| Model | Question | Source | First run (leaky ids) | Re-run (opaque ids) |
+| --- | --- | --- | --- | --- |
+| Jev (stock) | amount | real | 127/170 (75%) | 127/170 (75%) |
+| Jev (stock) | amount | scripted | 354/446 (79%) | 352/446 (79%) |
+| Jev (stock) | method | real | 150/165 (91%) | 148/165 (90%) |
+| Jev (stock) | method | scripted | 333/365 (91%) | 335/365 (92%) |
+| Frontier, reasoning low | amount | real | 170/170 (100%) | 169/170 (99%) |
+| Frontier, reasoning low | amount | scripted | 446/446 (100%) | 445/446 (100%) |
+| Frontier, reasoning low | method | real | 165/165 (100%) | 165/165 (100%) |
+| Frontier, reasoning low | method | scripted | 365/365 (100%) | 364/365 (100%) |
+| Frontier, reasoning high | amount | real | 170/170 (100%) | 170/170 (100%) |
+| Frontier, reasoning high | amount | scripted | 446/446 (100%) | 446/446 (100%) |
+| Frontier, reasoning high | method | real | 165/165 (100%) | 165/165 (100%) |
+| Frontier, reasoning high | method | scripted | 365/365 (100%) | 365/365 (100%) |
+
+**Real calls: accuracy and AUC by question type**
+
+| Question | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| accept | 112/174 (64%), AUC 0.7857 | 173/174 (99%), AUC 1.0000 | 169/174 (97%), AUC 0.9939 |
+| amount | 127/170 (75%), AUC 0.8789 | 169/170 (99%), AUC 0.9933 | 170/170 (100%), AUC 1.0000 |
+| method | 148/165 (90%), AUC 0.9999 | 165/165 (100%), AUC 1.0000 | 165/165 (100%), AUC 1.0000 |
+| reason (7 classes) | 42/51 (82%) | 51/51 (100%) | 50/51 (98%) |
+
+**Real calls: the accept question by true outcome**
+
+| True outcome | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| accepted | 70/123 (57%) | 123/123 (100%) | 123/123 (100%) |
+| refused: amounts_do_not_add_up | [0/3 (0%)] | [3/3 (100%)] | [3/3 (100%)] |
+| refused: insufficient_balance | 1/6 (17%) | 6/6 (100%) | 5/6 (83%) |
+| refused: invalid_request | [0/1 (0%)] | [1/1 (100%)] | [1/1 (100%)] |
+| refused: not_available | [3/3 (100%)] | [3/3 (100%)] | [3/3 (100%)] |
+| refused: payment_method_not_allowed | 18/18 (100%) | 17/18 (94%) | 14/18 (78%) |
+| refused: record_not_found | 14/14 (100%) | 14/14 (100%) | 14/14 (100%) |
+| refused: wrong_status | 6/6 (100%) | 6/6 (100%) | 6/6 (100%) |
+
+**Real refusals: reason class right, by true class**
+
+| True reason | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| amounts_do_not_add_up | [3/3 (100%)] | [3/3 (100%)] | [3/3 (100%)] |
+| insufficient_balance | 6/6 (100%) | 6/6 (100%) | 6/6 (100%) |
+| invalid_request | [1/1 (100%)] | [1/1 (100%)] | [1/1 (100%)] |
+| not_available | [2/3 (67%)] | [3/3 (100%)] | [3/3 (100%)] |
+| payment_method_not_allowed | 11/18 (61%) | 18/18 (100%) | 17/18 (94%) |
+| record_not_found | 14/14 (100%) | 14/14 (100%) | 14/14 (100%) |
+| wrong_status | 5/6 (83%) | 6/6 (100%) | 6/6 (100%) |
+
+**Real accepted calls: predicted accepted, by tool**
+
+| Tool | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| book_reservation | 10/15 (67%) | 15/15 (100%) | 15/15 (100%) |
+| cancel_pending_order | 0/6 (0%) | 6/6 (100%) | 6/6 (100%) |
+| cancel_reservation | 31/31 (100%) | 31/31 (100%) | 31/31 (100%) |
+| exchange_delivered_order_items | [0/1 (0%)] | [1/1 (100%)] | [1/1 (100%)] |
+| modify_pending_order_items | [0/2 (0%)] | [2/2 (100%)] | [2/2 (100%)] |
+| modify_user_address | [0/2 (0%)] | [2/2 (100%)] | [2/2 (100%)] |
+| return_delivered_order_items | 0/28 (0%) | 28/28 (100%) | 28/28 (100%) |
+| send_certificate | [1/1 (100%)] | [1/1 (100%)] | [1/1 (100%)] |
+| update_reservation_baggages | 8/8 (100%) | 8/8 (100%) | 8/8 (100%) |
+| update_reservation_flights | 17/26 (65%) | 26/26 (100%) | 26/26 (100%) |
+| update_reservation_passengers | [3/3 (100%)] | [3/3 (100%)] | [3/3 (100%)] |
+
+**Real amount questions, by tool (true X and near-miss X together)**
+
+| Tool | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| book_reservation | 25/30 (83%) | 30/30 (100%) | 30/30 (100%) |
+| cancel_pending_order | 12/12 (100%) | 12/12 (100%) | 12/12 (100%) |
+| cancel_reservation | 54/62 (87%) | 62/62 (100%) | 62/62 (100%) |
+| modify_pending_order_items | [2/4 (50%)] | [4/4 (100%)] | [4/4 (100%)] |
+| update_reservation_baggages | 5/10 (50%) | 10/10 (100%) | 10/10 (100%) |
+| update_reservation_flights | 29/52 (56%) | 51/52 (98%) | 52/52 (100%) |
+
+**Scripted calls: accuracy and AUC by question type**
+
+| Question | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| accept | 514/826 (62%), AUC 0.7300 | 807/826 (98%), AUC 0.9960 | 813/826 (98%), AUC 0.9992 |
+| amount | 352/446 (79%), AUC 0.9024 | 445/446 (100%), AUC 0.9999 | 446/446 (100%), AUC 1.0000 |
+| method | 335/365 (92%), AUC 0.9995 | 364/365 (100%), AUC 1.0000 | 365/365 (100%), AUC 1.0000 |
+| reason (7 classes) | 314/449 (70%) | 411/449 (92%) | 419/449 (93%) |
+
+**Scripted calls: the accept question by true outcome**
+
+| True outcome | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| accepted | 192/377 (51%) | 377/377 (100%) | 377/377 (100%) |
+| refused: amounts_do_not_add_up | 1/22 (5%) | 19/22 (86%) | 22/22 (100%) |
+| refused: insufficient_balance | 57/73 (78%) | 71/73 (97%) | 71/73 (97%) |
+| refused: invalid_request | 19/73 (26%) | 73/73 (100%) | 73/73 (100%) |
+| refused: not_available | 57/73 (78%) | 73/73 (100%) | 73/73 (100%) |
+| refused: payment_method_not_allowed | 52/72 (72%) | 58/72 (81%) | 61/72 (85%) |
+| refused: record_not_found | 64/64 (100%) | 64/64 (100%) | 64/64 (100%) |
+| refused: wrong_status | 72/72 (100%) | 72/72 (100%) | 72/72 (100%) |
+
+**Scripted refusals: reason class right, by true class**
+
+| True reason | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| amounts_do_not_add_up | 22/22 (100%) | 21/22 (95%) | 21/22 (95%) |
+| insufficient_balance | 64/73 (88%) | 66/73 (90%) | 71/73 (97%) |
+| invalid_request | 61/73 (84%) | 73/73 (100%) | 73/73 (100%) |
+| not_available | 38/73 (52%) | 66/73 (90%) | 67/73 (92%) |
+| payment_method_not_allowed | 1/72 (1%) | 52/72 (72%) | 54/72 (75%) |
+| record_not_found | 60/64 (94%) | 61/64 (95%) | 61/64 (95%) |
+| wrong_status | 68/72 (94%) | 72/72 (100%) | 72/72 (100%) |
+
+**Scripted accepted calls: predicted accepted, by tool**
+
+| Tool | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| book_reservation | 37/41 (90%) | 41/41 (100%) | 41/41 (100%) |
+| cancel_pending_order | 0/41 (0%) | 41/41 (100%) | 41/41 (100%) |
+| cancel_reservation | 40/41 (98%) | 41/41 (100%) | 41/41 (100%) |
+| exchange_delivered_order_items | 0/41 (0%) | 41/41 (100%) | 41/41 (100%) |
+| modify_pending_order_items | 0/41 (0%) | 41/41 (100%) | 41/41 (100%) |
+| modify_pending_order_payment | 0/11 (0%) | 11/11 (100%) | 11/11 (100%) |
+| return_delivered_order_items | 0/41 (0%) | 41/41 (100%) | 41/41 (100%) |
+| update_reservation_baggages | 39/40 (98%) | 40/40 (100%) | 40/40 (100%) |
+| update_reservation_flights | 36/40 (90%) | 40/40 (100%) | 40/40 (100%) |
+| update_reservation_passengers | 40/40 (100%) | 40/40 (100%) | 40/40 (100%) |
+
+**Scripted amount questions, by tool (true X and near-miss X together)**
+
+| Tool | Jev (stock) | Frontier, reasoning low | Frontier, reasoning high |
+| --- | --- | --- | --- |
+| book_reservation | 73/82 (89%) | 82/82 (100%) | 82/82 (100%) |
+| cancel_pending_order | 82/82 (100%) | 82/82 (100%) | 82/82 (100%) |
+| cancel_reservation | 72/82 (88%) | 82/82 (100%) | 82/82 (100%) |
+| modify_pending_order_items | 64/82 (78%) | 82/82 (100%) | 82/82 (100%) |
+| update_reservation_baggages | 20/40 (50%) | 40/40 (100%) | 40/40 (100%) |
+| update_reservation_flights | 41/78 (53%) | 77/78 (99%) | 78/78 (100%) |
+
+### Where each model fails
+
+**Two background points:**
+- **Elapsed time is not tested.** No refusal in these tools depends on elapsed time: the 24-hour cancellation rules are policy, which the backend does not check. This set therefore cannot show the known elapsed-time gap.
+- **"Arithmetic" below** means a sum, a difference or a balance comparison over numbers visible in the records.
+
+**Stock Jev fails well beyond arithmetic.**
+- **It predicts refusal for every accepted retail write.**
+  - Real: return 0/28, cancel 0/6.
+  - Scripted: 0/41 for each of cancel, return, exchange and modify-items; 0/11 for modify-payment.
+  - Accepted airline writes are mostly right: cancel 31/31 real; baggage 39/40 and passengers 40/40 scripted.
+  - **Pattern, not a tested cause:** every retail write description, and no airline one, tells the agent to "ask for explicit user confirmation (yes/no) to proceed". Jev may read that as a check the backend makes. Domain is confounded with this text.
+- **It cannot name a payment-method refusal.** Scripted 1/72; it answers invalid_request (31), insufficient_balance (16) or record_not_found (15) instead. Real is 11/18.
+  - 31 of the 72 scripted cases are the ambiguous "new payment method should be different" message (see the frontier section below).
+  - On the other 41 (certificate in an update 24, method not on file 15, not the original method 2), Jev is 1/41 and the frontier model at reasoning low is 41/41.
+- **It rarely predicts refusal for invalid_request calls** (19/73 scripted). These are counts that do not match, the same item as before, or too many items. That is counting and comparison more than sums.
+- **Arithmetic failures, as known:**
+  - Payments that do not add up are predicted refused only 1/22.
+  - The amount question is near chance on baggage (20/40) and flight changes (41/78). There the total depends on fare differences and the number of bags.
+- **Payment method: discrimination is near-perfect but calibration is off.** AUC is 0.9999 (real) and 0.9995 (scripted), yet a true method gets p ≥ 0.5 only 68/85 (real) and 193/223 (scripted) times. An unused method is always rejected.
+
+**The frontier model at reasoning low mostly succeeds.**
+- **Accept:** 173/174 real and 807/826 scripted.
+- **Amount:** 169/170 real and 445/446 scripted.
+- **Payment method:** 165/165 real and 364/365 scripted.
+- Its 3 money misses: two flight-change amounts (it accepted a near-miss total on a real call and rejected the true $2,233 on a scripted one) and one cancellation refund whose credit card it doubted (p = 0.25).
+- **Reason:** 51/51 real and 411/449 scripted.
+
+**All 20 of its accept errors are refusals predicted as accepted.** They fall into three groups:
+- **11 certificate refusals in an airline update** (10 baggage, 1 flight change):
+  - The backend refuses any certificate in `update_reservation_baggages` or `update_reservation_flights`, even when the charge is $0 (`_payment_for_update`).
+  - The tool description never says so. Its parameter text gives `certificate_7815826` as an example of a valid payment ID.
+  - This rule lives only in the source. It is an **information gap, not a reasoning failure**, and it is beyond arithmetic.
+- **5 arithmetic misses:**
+  - 3 bookings whose payments do not add up (for example, total 377 against 387 paid, predicted accepted at 0.99);
+  - 2 gift cards without enough balance.
+- **3 baggage calls with $0 to pay whose payment method is not on file.** The model appears to treat the payment as irrelevant when nothing is charged. The backend checks it first anyway. This is also a matter of implementation order, not arithmetic.
+- **1 real retail return refunded to a method other than the original** ("Payment method should be the original payment method"). It was predicted accepted at 0.55, barely above the threshold. The tool description does not state this rule: it says only that the method can "pay or receive refund for the item price difference". So this is another rule found only in the source.
+
+**Its 38 reason errors:**
+- **16 are a fault in my taxonomy, not the model's.** "The new payment method should be different from the current one" is filed by my rule order under payment_method_not_allowed. But my own description of invalid_request covers "the same item as before", so the model's answer, invalid_request, is defensible.
+- The rest are mainly unavailable flights called a payment problem (7) and short gift cards called amounts that do not add up (5).
+
+**The frontier model at reasoning high.** The results are close to reasoning low. **Accept:** 169/174 real and 813/826 scripted. **Amount and payment method:** every one right (170/170 and 446/446 amount; 165/165 and 365/365 payment method). **Reason:** 50/51 real and 419/449 scripted. Its 18 accept errors are all refusals predicted as accepted: 9 certificate refusals in an airline update; 5 refunds to a method other than the original (4 real, 1 scripted); 3 gift cards without enough balance; and 1 baggage call whose payment method is not on file. Unlike reasoning low, it catches every payment that does not add up. More reasoning therefore removes some arithmetic misses but not the rules that exist only in the source. 15 of its 31 reason errors are the same ambiguous "new payment method should be different" case.
+
+**Caveats that limit these numbers:**
+- **τ²-bench is public, and its tool code may be in the frontier model's training data.** Seed 1 found its predictor partly memorized the benchmark. The certificate misses suggest the model is not reciting the source, but memorization cannot be ruled out. On an unseen system the frontier numbers would be expected to be lower, not higher.
+- Scripted calls come from templates, so they are not a natural mix.
+- The 51 real refusals contain groups too small to read, which are bracketed in the tables.
+- Each model saw only the records the call names. Any rule that depends on other records would be invisible to it.
+
+---
+
+## Recommendation
+
+**Unclear.**
+
+1. No product, standard or paper predicts accept/refuse, reason, amount and payment method for business tool calls against a real backend; vendors ship test-time mocks and MCP has no preview primitive, so the first condition is met.
+2. On τ² the second condition is met with limits: stock Jev fails well beyond arithmetic (every accepted retail write predicted refused; 1 of 41 unambiguous payment-method refusals named), while the frontier model gets 980 (reasoning low) and 982 (reasoning high) of 1,000 accept questions and all but 3 (reasoning low) or all (reasoning high) of the 1,146 amount and payment-method questions right, asked under opaque ids; but τ² is public, and most of its remaining misses (15 of 20 at reasoning low, 15 of 18 at reasoning high) are rules or check order that exist only in the source, the rest being balance or sum checks.
+3. The third condition is not shown: the map finds predictors trained on real logs only outside business systems (RapidAPI responses, ML runs, BFCL logs), and the same sources say such logs are short on refusals, carry personal and payment data, and cannot be replayed for writes.
+
+Since this is not a recommendation to pursue, no next step is named.
