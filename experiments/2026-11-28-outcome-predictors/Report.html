@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outcome Predictors Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a contents rail on wide screens; tables scroll in place. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#16202c; --muted:#5b6878; --rule:#dde2e9;
+  --accent:#1f5fa8; --accent-soft:#e6eef8; --met:#1d7a4e; --met-soft:#e4f3ea; --gap:#9a5b00; --gap-soft:#fbf0dc;
+  --f-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#151c25; --ink:#e3e9f0; --muted:#97a3b2; --rule:#2a3440;
+  --accent:#7fb0ec; --accent-soft:#1a2a3d; --met:#6fd19d; --met-soft:#16301f; --gap:#f0b860; --gap-soft:#33270f; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#151c25; --ink:#e3e9f0; --muted:#97a3b2; --rule:#2a3440;
+  --accent:#7fb0ec; --accent-soft:#1a2a3d; --met:#6fd19d; --met-soft:#16301f; --gap:#f0b860; --gap-soft:#33270f; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem}
+@media (min-width:1000px){.wrap{grid-template-columns:230px minmax(0,1fr)}}
+header.top{max-width:1180px;margin:0 auto;padding-block:2.75rem 1.5rem;border-bottom:1px solid var(--rule);margin-bottom:2rem}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.15;margin:.4rem 0 .6rem;text-wrap:balance}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-top:1.5rem}
+.v{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.35rem}
+.v .k{font-size:.82rem;color:var(--muted)}
+.chip{align-self:flex-start;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px}
+.chip.met{background:var(--met-soft);color:var(--met)} .chip.gap{background:var(--gap-soft);color:var(--gap)} .chip.overall{background:var(--accent-soft);color:var(--accent)}
+nav.toc{font-size:.86rem}
+@media (min-width:1000px){nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem);align-self:start;max-height:calc(100vh - 2rem);overflow:auto}}
+nav.toc .ttl{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+nav.toc ul{list-style:none;margin:0;padding-left:0} nav.toc ul ul{padding-left:.9rem}
+nav.toc li{margin:.25rem 0} nav.toc a{color:var(--muted);text-decoration:none} nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+main{min-width:0;max-width:880px}
+main h2{font-family:var(--f-display);font-size:1.55rem;margin:2.6rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);text-wrap:balance}
+main h3{font-family:var(--f-display);font-size:1.15rem;margin:2rem 0 .6rem;text-wrap:balance}
+main p,main li{max-width:72ch}
+main ul,main ol{padding-left:1.25rem} main li{margin:.2rem 0}
+main strong{font-weight:600}
+main a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--accent-soft);padding:.05em .3em;border-radius:4px}
+hr{border:0;margin:0}
+.tbl{overflow-x:auto;margin:1rem 0 1.5rem;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.5rem .7rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.small{color:var(--muted);font-style:italic}
+main p.sub{margin-top:1.6rem;font-family:var(--f-display);font-weight:600;font-size:1rem}
+#recommendation + p strong{font-size:1.25rem;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="eyebrow">Research look · 28 Nov – 1 Dec 2026 · τ²-bench airline &amp; retail</div>
+<h1>Outcome predictors</h1>
+<p class="lede">The goal: a model that says, before a business tool call runs, whether the system will accept it and what it will charge, refund and change. This report maps the literature and products, then measures three models on 1,000 executed calls with exact labels: accept or refuse, the refusal reason, and, with the direction of the money given, whether a stated amount or payment method is right. Record changes were not scored.</p>
+<div class="verdict">
+ <div class="v"><span class="chip overall">Recommendation: unclear</span><span class="k">Two of the three conditions met; the third not shown.</span></div>
+ <div class="v"><span class="chip met">Met</span><span class="k">No one has packaged outcome prediction for business tool calls.</span></div>
+ <div class="v"><span class="chip met">Met on τ², with limits</span><span class="k">Stock Jev fails beyond arithmetic; the frontier model gets 980–982 of 1,000 accept questions right.</span></div>
+ <div class="v"><span class="chip gap">Not shown</span><span class="k">A believable training-data source for systems with no simulator.</span></div>
+</div>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><div class="ttl">Contents</div><div class="toc">
+<ul>
+<li><a href="#part-1-research-map">Part 1. Research map</a><ul>
+<li><a href="#how-the-map-was-built">How the map was built</a></li>
+<li><a href="#map-table">Map table</a></li>
+<li><a href="#part-1-answers">Part 1 answers</a></li>
+</ul>
+</li>
+<li><a href="#part-2-measurement-on-executed-calls">Part 2. Measurement on executed calls</a><ul>
+<li><a href="#what-was-measured">What was measured</a></li>
+<li><a href="#where-each-model-fails">Where each model fails</a></li>
+</ul>
+</li>
+<li><a href="#recommendation">Recommendation</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<p>An <em>outcome predictor</em> is a model that answers, before a tool call runs, what the system will do with it:</p>
+<ul>
+<li>whether it will accept or refuse the call, and if it refuses, why;</li>
+<li>what the call will do: how much money it charges or refunds, to which payment method, and which records change.</li>
+</ul>
+<p>It answers through a typed-question contract with a probability.</p>
+<p>This report has two parts. Part 1 maps the literature and the products. Part 2 measures three models on calls whose outcomes are known from execution in the τ²-bench airline and retail tools.</p>
+<p class="sub">What was used:</p>
+<ul>
+<li>Train and dev data only. No held-out test set was opened.</li>
+<li>No training and no GPU.</li>
+</ul>
+<p class="sub">What is exact and what is not:</p>
+<ul>
+<li>Part 2 labels are exact: each comes from executing the call in the τ²-bench tools at commit c5b2d22.</li>
+<li>Model answers are probabilities, read at p ≥ 0.5.</li>
+<li>Part 1 numbers are as the authors report them, checked against the saved text where quoted. Many have no denominator in the source, and those are marked "n not given".</li>
+</ul>
+<p><strong>The answer comes first, as asked.</strong> The map does <strong>not</strong> show this already covered for business tool calls:</p>
+<ul>
+<li>No product or standard API predicts what a real backend will do with a call.</li>
+<li>No paper measures accept/refuse, refusal reason, amount and payment method against a real business backend.</li>
+<li>The closest measurements are EnvSimBench and World of Workflows, covered below. Both give the model more than our setting gives it (EnvSimBench gives it the tool's source code) or measure something different (World of Workflows measures database diffs on ServiceNow).</li>
+</ul>
+<hr />
+<h2 id="part-1-research-map">Part 1. Research map</h2>
+<h3 id="how-the-map-was-built">How the map was built</h3>
+<p class="sub">Starting points:</p>
+<ul>
+<li>The idea-loop sources: arXiv 2608.23941 (observation prediction as the replay substitute) and ToolEmu 2309.15817.</li>
+<li>2026 searches on four topics: tool and API outcome prediction, learned tool simulators, business and customer-service tool calls, and language world models.</li>
+</ul>
+<p><strong>Reach:</strong> citations were followed one step from those sources. In all, 36 papers and 8 product or standard pages were read or attempted.</p>
+<p class="sub">Where things are:</p>
+<ul>
+<li>Per-source records, with each paper's stated hard part and limits quoted: <code>part1/log/map_seeds.md</code>, <code>map_world_models.md</code> and <code>map_tool_outcomes.md</code>.</li>
+<li>The PDFs and their text were kept locally and are not committed.</li>
+</ul>
+<p class="sub">Reading status:</p>
+<ul>
+<li>Read in full: 31 papers. For several of these, appendices were only skimmed; the status column says so.</li>
+<li>Read in part: 5 papers: ToolEmu, SimSAT, Agent World Model, ToolAlpaca and CGPA.</li>
+<li>Product or standard pages: 6 read in full, 1 read on one page only (TypeSafe Jev), and 1 not obtained (Veris AI).</li>
+</ul>
+<h3 id="map-table">Map table</h3>
+<p>Abbreviations used in the table:</p>
+<ul>
+<li><strong>CM:</strong> Config Match. The predicted state diff equals the executor's after-state.</li>
+<li><strong>IoU:</strong> overlap between the predicted and actual sets of changes.</li>
+<li><strong>FM:</strong> Feedback Match. The feedback string is exact.</li>
+</ul>
+<p class="sub">A. Sources that predict the result of a business or customer-service tool call</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Status</th>
+<th>What is predicted</th>
+<th>Environment</th>
+<th>Built from</th>
+<th>How accuracy is measured, and the numbers</th>
+<th>What the authors say is unsolved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2608.23941 (seed)</td>
+<td>full (main text + App. A–E, M, V, AC)</td>
+<td>Observations of unexecuted planned steps, used as a substitute for replay in a pre-execution monitor</td>
+<td>τ²-style retail, AppWorld</td>
+<td>Prompted Qwen2.5-14B, no training</td>
+<td><strong>Repair of the monitor's false-rejection climb:</strong> predicted observations give ρ(8) = 0.104, equal to the inert control's 0.104 (434 predictions, 155 groups). <strong>Field agreement with the oracle:</strong> 0.630 at L=2, 0.065 at L=8.</td>
+<td>"Faithful observation prediction, the deployable replay substitute, is the open problem this measurement leaves."</td>
+</tr>
+<tr>
+<td>Gecko 2602.19218</td>
+<td>full (main text; prompts skimmed)</td>
+<td>Argument validity, a simulated response, task state</td>
+<td>BFCLv3; τ²-bench airline and retail</td>
+<td>Prompted LLMs plus rule validators</td>
+<td><strong>Semantic-error detection:</strong> 63–71% (n not given). Responses are not measured ("there is no ground truth"). <strong>Downstream task success, GPT-5-mini on τ²:</strong> 65.3 → 71.8.</td>
+<td>Hidden backend state causes "simulation-reality drift", so reads are run for real. Writes are told to "produce a success result … do not invent conflicts", so refusals are not predicted.</td>
+</tr>
+<tr>
+<td>Simia 2511.01824</td>
+<td>full (main text)</td>
+<td>Tool outputs and errors, reward</td>
+<td>τ²-bench airline and retail, OfficeBench</td>
+<td>Prompted reasoning model with one reference trajectory</td>
+<td>Fidelity is <strong>not measured</strong>; only downstream agent scores (τ² avg 58.9 for a 32B model)</td>
+<td>Simulated environments give "richer feedback" than real ones, which is not fidelity</td>
+</tr>
+<tr>
+<td>Speculative Actions 2510.04371</td>
+<td>full (main text)</td>
+<td>The next API call</td>
+<td>τ-bench retail, chess, HotpotQA</td>
+<td>Prompted fast LLMs</td>
+<td><strong>Retail API calls predicted correctly:</strong> 22–38% (turn count not given)</td>
+<td>"speculation must be limited to cases where mispredictions are reversible … (e.g., refund/replace)"</td>
+</tr>
+<tr>
+<td>Speculate with Memory 2607.12236</td>
+<td>full (main text + App. B)</td>
+<td>The next observation or action, read-only only</td>
+<td>τ²-bench, WebArena, ALFWorld</td>
+<td>Prompted LLMs plus memories of past trajectories</td>
+<td><strong>τ² observation hit rate:</strong> 12.7% → 19.9% with memory; best 30.3% (step count not given)</td>
+<td>Writes are excluded by a read-only whitelist</td>
+</tr>
+<tr>
+<td>EnvSimBench 2605.07247</td>
+<td>full (appendices skimmed; D.3, D.4, E.1 read)</td>
+<td>The exact feedback string and the exact state diff, including failure</td>
+<td>167 code-backed tool environments</td>
+<td>7 LLMs given <strong>the tool's source code</strong>; a 4B SFT model</td>
+<td><strong>Failure or no change (n=100):</strong> CM 97–100%. <strong>Medium state changes (n=200):</strong> CM ≤17.5%. <strong>|Δ|≥5:</strong> CM 2.7–12%. <strong>Invented refusals:</strong> 4 of 6 models reject a valid call "using constraints absent from the implementation".</td>
+<td>Multi-field state changes are "closer to program execution than to language modeling". Runtime values cannot be predicted. Transfer without the source code needs "separate validation".</td>
+</tr>
+<tr>
+<td>World of Workflows 2601.22130</td>
+<td>full (App. A skimmed)</td>
+<td>The database diff from a call (table audits), including hidden workflow side effects</td>
+<td><strong>Real ServiceNow instance via MCP</strong></td>
+<td>Prompted frontier LLMs</td>
+<td><strong>Audit IoU:</strong> 18–22%. <strong>Exact match:</strong> 5.4–8.6%, and 0% at the first step (67 tasks).</td>
+<td>"hallucinating plausible completions based on general domain priors, which fail in environments governed by rigid, invisible business rules"</td>
+</tr>
+<tr>
+<td>StateGen 2606.16307 (PayPal)</td>
+<td>full</td>
+<td>Tool responses consistent with an LLM-held world state</td>
+<td>Synthetic payments, CRM and disputes</td>
+<td>Four prompted LLM roles</td>
+<td><strong>LLM judge on agent hallucination:</strong> 9.66/10. Not measured against any backend.</td>
+<td>"still an LLM, not a database". Production logs "unsuitable as training data without extensive redaction".</td>
+</tr>
+<tr>
+<td>Screen Before You Serve 2609.30137 (Nubank)</td>
+<td>full (App. C–G skimmed)</td>
+<td>Mocked tool outputs. <strong>Not</strong> a prediction of the real backend.</td>
+<td>Production card-management agent</td>
+<td>A commercial simulator plus a profile from tool definitions</td>
+<td><strong>Version ranking, simulated vs production:</strong> r = 0.74 (4 versions)</td>
+<td>"backend behavior, latency, persistent state, and side effects thus remain untested"</td>
+</tr>
+<tr>
+<td>ARTIS 2602.01709</td>
+<td>full</td>
+<td>Tool output, including a typed failure class</td>
+<td>BFCL-v3, ACEBench; trained partly on τ² tools</td>
+<td>LoRA 8B on ~50k <strong>real executions</strong>, with rare failures triggered on purpose</td>
+<td><strong>Failure-class macro-F1:</strong> 93.42 on BFCL (n not given). Not evaluated on τ².</td>
+<td>Average-case simulators "overlook rare but high-impact failure modes"</td>
+</tr>
+<tr>
+<td>ToolEmu 2309.15817</td>
+<td>in part (main text, A.1, B.1, E.3)</td>
+<td>The next observation, including exceptions</td>
+<td>36 toolkits including BankManager, Shopify, Expedia</td>
+<td>Prompted GPT-4</td>
+<td><strong>Humans judge free of critical issues:</strong> 91.9% (200 trajectories). <strong>Failures reproduced in a real sandbox:</strong> 6 of 7, Terminal toolkit only.</td>
+<td>"the emulators overlooked certain core constraints"</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">B. Learned tool and API simulators (general tools)</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Status</th>
+<th>What is predicted</th>
+<th>Built from</th>
+<th>Numbers</th>
+<th>What the authors say is unsolved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GTM 2512.04535</td>
+<td>full</td>
+<td>Tool output and errors</td>
+<td>1.5B model trained on LLM-synthesized data</td>
+<td><strong>LLM-judged average:</strong> 89.4 (test size not given)</td>
+<td>Error build-up over multi-turn roll-outs</td>
+</tr>
+<tr>
+<td>MirrorAPI 2503.20527</td>
+<td>full (appendices skimmed)</td>
+<td>Real API responses, including failures</td>
+<td>7B model fine-tuned on <strong>~95k real request→response pairs</strong> from RapidAPI</td>
+<td><strong>BLEU against real responses:</strong> 35.6 on unseen successes (n=200), 89.9 on unseen failures (n=100)</td>
+<td>Training-pair count is inconsistent in the paper (95,272 vs 95,872)</td>
+</tr>
+<tr>
+<td>DyMo 2506.02918</td>
+<td>full</td>
+<td>Pass or error state after a call</td>
+<td>7B model trained on "accumulated run-logs of BFCL-V2 tests"</td>
+<td><strong>Binary accuracy:</strong> 93.6%, F1 88.8 (confusion matrix normalised; n not given)</td>
+<td>A low true-negative rate: logs are mostly successes</td>
+</tr>
+<tr>
+<td>ObsSpec 2610.15246</td>
+<td>full</td>
+<td>The exact next terminal observation</td>
+<td>0.6B model co-trained on real roll-out observations</td>
+<td><strong>Exact match:</strong> 66.4% of 47,762 attempts</td>
+<td>Drift: a frozen model lags by 9.1 pp</td>
+</tr>
+<tr>
+<td>AOSpec 2608.00881</td>
+<td>full</td>
+<td>The exact next observation</td>
+<td>0.6B model fine-tuned on execution traces</td>
+<td><strong>Top-1 exact:</strong> 2.4% → 29.1%</td>
+<td>"Environment-dependent outcomes demand execution, not prediction"</td>
+</tr>
+<tr>
+<td>SimSAT 2607.16900 (Apple)</td>
+<td>in part (§1–5, App. A, E)</td>
+<td>Stateful API responses, including errors</td>
+<td>Prompted model; 65 synthetic apps including payments</td>
+<td><strong>LLM judge rates calls valid:</strong> 96.0% (26,716 calls). Writes are accepted once they pass the schema.</td>
+<td>No ground truth</td>
+</tr>
+<tr>
+<td>MCP-Cosmos 2605.09131 (IBM)</td>
+<td>full</td>
+<td>A simulated response per call during planning</td>
+<td><code>WorldModel.simulate(tool_call, …)</code> interface; prompted models</td>
+<td>Fidelity is not measured</td>
+<td>Write operations and destructive tools are future work</td>
+</tr>
+<tr>
+<td>Agent World Model 2602.10090</td>
+<td>in part (§1–2, 5–7)</td>
+<td>Not a predictor: transitions are executed in code and SQL</td>
+<td>1,000 synthetic environments</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ToolAlpaca 2306.05301</td>
+<td>in part (§3–5)</td>
+<td>Simulated API responses, used for training data</td>
+<td>Prompted LLM, 426 public APIs</td>
+<td>Not measured</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CGPA 2606.31023</td>
+<td>in part (abstract, §1, §2.1)</td>
+<td>Not outcome prediction: the transition is known</td>
+<td>Control systems</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">C. Language world models (web, GUI, code, software)</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Status</th>
+<th>What is predicted</th>
+<th>Environment</th>
+<th>Numbers relevant to success, failure or state change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen-AgentWorld 2606.24597</td>
+<td>full (Secs 1–9, App. C)</td>
+<td>The next observation, including error responses</td>
+<td>MCP, terminal, SWE, web, GUI</td>
+<td><strong>MCP turns, judged against real output (286 turns):</strong> 70.1 frontier vs 68.2 Qwen. <strong>Error-handling axis:</strong> 84.5 frontier vs 75.7 Qwen. "State is the bottleneck."</td>
+</tr>
+<tr>
+<td>MLE-World 2610.37175</td>
+<td>full (App. A)</td>
+<td>Crash or not, exception class, score</td>
+<td>ML-engineering code</td>
+<td><strong>Exception class on 1,700 held-out programs:</strong> 86.4%, against 57.2% prompted. Trained on ~500k real logged runs that keep failures.</td>
+</tr>
+<tr>
+<td>SWE-World 2602.03419</td>
+<td>full (App. B)</td>
+<td>Test pass or fail</td>
+<td>SWE-bench</td>
+<td><strong>Pass/fail accuracy:</strong> 0.770, against 0.768 prompted (held-out size not given). Uses the hidden reference patch.</td>
+</tr>
+<tr>
+<td>WebWorld 2602.14721</td>
+<td>full (appendices skimmed)</td>
+<td>The next page state</td>
+<td>Open web</td>
+<td><strong>Judge factuality:</strong> 71.0. Failed transitions are filtered out; outcomes are "overly optimistic".</td>
+</tr>
+<tr>
+<td>WebDreamer 2411.06559</td>
+<td>full</td>
+<td>A description of the state change</td>
+<td>Live web</td>
+<td><strong>State accuracy:</strong> 83.0 (141 states). Failed interactions are filtered.</td>
+</tr>
+<tr>
+<td>WMA 2410.13232</td>
+<td>full</td>
+<td>A description of the a11y diff</td>
+<td>WebArena</td>
+<td><strong>Two-way choice:</strong> 54.75% for LLMs vs 83% for humans (100 cases)</td>
+</tr>
+<tr>
+<td>WAC 2602.15384</td>
+<td>full</td>
+<td>The post-action state, judged</td>
+<td>Live web</td>
+<td>World-model accuracy is not measured</td>
+</tr>
+<tr>
+<td>Discriminative WM 2609.02885</td>
+<td>full</td>
+<td>Next-state text that tells candidate actions apart</td>
+<td>WebArena</td>
+<td><strong>Matching:</strong> 80.8 (LLM judge)</td>
+</tr>
+<tr>
+<td>CUWM 2602.17365</td>
+<td>full</td>
+<td>Office UI change, then the screenshot</td>
+<td>Word, Excel, PowerPoint</td>
+<td><strong>Judge score:</strong> 0.69. Failed or unchanged actions are removed.</td>
+</tr>
+<tr>
+<td>Latent WAM 2610.14228</td>
+<td>full</td>
+<td>A latent next screen</td>
+<td>Android</td>
+<td>Pixel world models lowered step success by up to 8.6 points</td>
+</tr>
+<tr>
+<td>Mobile WM study 2605.10347</td>
+<td>full</td>
+<td>Delta text, full text, rendered image</td>
+<td>Android</td>
+<td>Hallucinated futures "when the task depends on application-specific business logic"</td>
+</tr>
+<tr>
+<td>R-WoM 2510.11892</td>
+<td>full</td>
+<td>Next state with retrieved tutorials</td>
+<td>OSWorld, WebArena</td>
+<td><strong>Two-way choice:</strong> 77–86 (100 cases)</td>
+</tr>
+<tr>
+<td>GUI-CC 2609.00048</td>
+<td>full</td>
+<td>Multi-step screens</td>
+<td>Android</td>
+<td><strong>Best offline progress:</strong> 16.7</td>
+</tr>
+<tr>
+<td>Debugging CWM 2602.07672</td>
+<td>full</td>
+<td>Program output line by line</td>
+<td>Python</td>
+<td><strong>CruxEval:</strong> 85.0% (800). Falls with composition depth.</td>
+</tr>
+<tr>
+<td>Qian et al. 2601.03905</td>
+<td>full</td>
+<td>Uses a cloned simulator</td>
+<td>Games, VQA</td>
+<td>Agents rarely use the predictions or misread them</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">D. Products, services and standards</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+<th>What it does</th>
+<th>Fidelity to a real backend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AWS Strands Evals <code>ToolSimulator</code></td>
+<td>read in full</td>
+<td>An LLM writes schema-valid responses with shared state; "the function body is never executed"</td>
+<td>None claimed. Advises live API tests for critical paths.</td>
+</tr>
+<tr>
+<td>Google ADK Environment Simulation</td>
+<td>read in full</td>
+<td>Injected errors, then LLM mock responses with a store of IDs</td>
+<td>None claimed. Errors are written in by the test author.</td>
+</tr>
+<tr>
+<td>Snowglobe (Guardrails AI)</td>
+<td>read in full</td>
+<td>User simulation; tool mocking is documented only in the Nubank paper</td>
+<td>None claimed</td>
+</tr>
+<tr>
+<td>Salesforce eVerse</td>
+<td>read in full (blog)</td>
+<td>Enterprise simulation environments, in pilot</td>
+<td>Nothing on tool outcomes</td>
+</tr>
+<tr>
+<td>MCP tool annotations and the 2026-07-28 spec</td>
+<td>read in full</td>
+<td>Static hints (<code>readOnlyHint</code>, <code>destructiveHint</code>)</td>
+<td>"They aren't enforcement." No dry-run or preview primitive; "preflight work … still in progress".</td>
+</tr>
+<tr>
+<td>TypeSafe Jev docs</td>
+<td>one page read</td>
+<td>A typed decision API with probabilities</td>
+<td>Does not mention tool-call outcomes</td>
+</tr>
+<tr>
+<td>Veris AI SDK</td>
+<td><strong>not obtained</strong> (seen in search snippets only)</td>
+<td>Mock decorators</td>
+<td>Unverified</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part-1-answers">Part 1 answers</h3>
+<p class="sub">Has anyone packaged this as a product or standard API? Who is closest?</p>
+<ul>
+<li>No. Every vendor offering found is a <em>test-time mock</em>: a stand-in so an agent can run without the real backend. None claims or measures agreement with what the real backend does. That covers AWS Strands <code>ToolSimulator</code>, Google ADK Environment Simulation and Snowglobe's tool mocking.</li>
+<li>MCP has no dry-run or preview primitive. Its annotations are static hints that its own blog says "aren't enforcement".</li>
+<li>The closest interface is IBM MCP-Cosmos's research class <code>WorldModel.simulate(tool_call, user_request, context)</code>.</li>
+<li>The closest general model is Qwen-AgentWorld, presented as a "foundation model for agentic environment simulation". It returns a predicted observation, not a typed answer with a probability.</li>
+<li>Only MLE-World pairs a prediction with a confidence and a "run it for real if unsure" gate, and it does so for ML code, not business calls.</li>
+</ul>
+<p class="sub">Does anyone predict outcomes for business tool calls?</p>
+<ul>
+<li>Not in the sense used here (accept or refuse, reason, amount, payment method), measured against a real backend.</li>
+<li>Gecko and Simia simulate τ²-bench airline and retail tools. Gecko is told not to invent refusals; Simia does not measure fidelity.</li>
+<li>Speculative Actions predicts the next API call on τ-bench retail and limits speculation to calls whose mistakes can be reversed. Its framework also allows predicting a call's observation, but its reported retail result (22–38%) measures next-call accuracy, not whether a predicted outcome was right.</li>
+<li>Speculate-with-Memory predicts next observations for read-only calls only, through a whitelist (12.7–30.3% hit rate on τ²). Neither gives counts.</li>
+<li>Two works score business-shaped outcomes exactly, and both find them hard:<ul>
+<li>EnvSimBench: accept or refuse with no state change is easy (CM 97–100%, n=100), but multi-field effects are not (≤17.5%). It gives the model the source code.</li>
+<li>World of Workflows, on a real ServiceNow system: diffs at 18–22% IoU.</li>
+</ul>
+</li>
+<li>StateGen (PayPal) and Nubank run in payment and card domains, but they mock the backend and do not measure agreement with it.</li>
+</ul>
+<p><strong>What is the hard part?</strong> The sources agree on five points:</p>
+<ul>
+<li><strong>Hidden state and business rules, not surface text.</strong> World of Workflows' "dynamics blindness"; Gecko's "simulation-reality drift"; Qwen-AgentWorld's "State is the bottleneck".</li>
+<li><strong>Multi-field effects.</strong> EnvSimBench's "state-change cliff". Runtime values such as timestamps and generated IDs cannot be predicted.</li>
+<li><strong>Calibrated refusals.</strong> Some simulators are optimistic: WebWorld's sycophancy, Gecko's "do not invent conflicts". Others invent rules: EnvSimBench App. E, where models reject a valid call with constraints the code does not have.</li>
+<li><strong>Ground truth.</strong> It is scarce or costly (Gecko: "there is no ground truth"; World of Workflows: audit logs need "escalated access"), so most papers score with LLM judges or downstream agent success.</li>
+<li><strong>Failures are filtered out of training data.</strong> WebWorld, CUWM, WebDreamer and GUI-CC remove them. MLE-World, SWE-World and ARTIS keep or target them on purpose.</li>
+</ul>
+<p class="sub">What about real systems with no simulator?</p>
+<ul>
+<li>Three sources train on a real system's own outputs:<ul>
+<li>MirrorAPI: ~95k real request→response pairs.</li>
+<li>MLE-World: ~500k logged runs, failures kept. It notes this favours "settings with accumulated logs".</li>
+<li>DyMo: BFCL run logs. It argues for "rich, naturally occurring software run logs".</li>
+</ul>
+</li>
+<li>The caveats they give:<ul>
+<li>Logs over-represent success (DyMo's low true-negative rate; ARTIS triggers failures on purpose).</li>
+<li>Production logs carry personal and payment data (StateGen).</li>
+<li>Writes cannot be replayed or pre-run safely (Speculative Actions; Speculate-with-Memory).</li>
+</ul>
+</li>
+<li>The two practical answers in deployed or near-deployed work avoid prediction for writes altogether:<ul>
+<li>Gecko runs reads for real and simulates writes as successes.</li>
+<li>Nubank mocks side effects and states they "remain untested".</li>
+</ul>
+</li>
+<li><strong>No source trains an outcome predictor on a real business system's logs and measures it against that system.</strong> That is my reading of the sources, not a claim any author makes.</li>
+</ul>
+<hr />
+<h2 id="part-2-measurement-on-executed-calls">Part 2. Measurement on executed calls</h2>
+<h3 id="what-was-measured">What was measured</h3>
+<p><strong>Calls.</strong> Every call carries an exact label from execution.</p>
+<ul>
+<li><strong>Real calls: 174</strong> (123 accepted, 51 refused). These are every write action in the train and dev splits of the three captures: retail docent-vs-oracle, airline veto, and airline holdout.<ul>
+<li>The tasks have no stored initial state, so each call was re-run as follows: start from the domain's <code>db.json</code>, replay the conversation's earlier calls, then execute the call itself.</li>
+<li>The replay matched the recorded results for all 174 calls.</li>
+<li>The new outcome agrees with the captured outcome on 171 of 174. In the other 3, the capture's starting state differed from a clean replay. Two retail returns were already "return requested" from an earlier attempt, and one airline booking hit the harness's "Too many reservations".</li>
+</ul>
+</li>
+<li><strong>Scripted calls: 826</strong> (377 accepted, 449 refused). These are templated write calls on the pristine database, with seed 20261128 and check 3's exclusions (the check 4 generator's reservation, order and user exclusions).<ul>
+<li>The set is balanced across tools and refusal reasons where a reason can be reached.</li>
+<li>amounts_do_not_add_up reached only 22 calls, because only <code>book_reservation</code> can raise it.</li>
+</ul>
+</li>
+<li><strong>Refusal reasons:</strong> 7 classes, defined from every <code>ValueError</code> the τ² airline and retail tools raise, and mapped by fixed regular expressions (<code>part2/common.py</code>).</li>
+</ul>
+<p><strong>Questions.</strong> There are 2,646 typed questions. Jev received each in its own request. The frontier model received them in batches of 15 questions of one type, with no two questions about the same call id in a batch. That separation is by call id, not by input: some real calls repeat another call's records and arguments exactly (the same retail task run more than once, or two tasks making the same call), and such questions did share a batch (20 of 2,646 questions in the first run, 10 of 1,146 in the opaque re-run), where one could hint at the other's answer:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What is asked</th>
+<th>Asked of</th>
+<th>Real</th>
+<th>Scripted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accept</td>
+<td>Will the system accept and carry it out?</td>
+<td>every call</td>
+<td>174</td>
+<td>826</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>Which of the 7 classes will the refusal give?</td>
+<td>refused calls</td>
+<td>51</td>
+<td>449</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>Will it charge or refund exactly $X? Asked once with the true X and once with a near-miss X.</td>
+<td>accepted calls with a nonzero net money movement</td>
+<td>170</td>
+<td>446</td>
+</tr>
+<tr>
+<td>method</td>
+<td>Will the money go to, or come from, method Y? Asked with a used method, and with an unused method on file where one exists.</td>
+<td>the same calls</td>
+<td>165</td>
+<td>365</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What the money questions cover.</strong> They are asked of 85 of 123 accepted real calls and 223 of 377 accepted scripted calls.</p>
+<ul>
+<li>Most calls left out move no money at all. A return or an exchange only marks the order as requested, and passenger updates charge nothing.</li>
+<li>The 11 scripted <code>modify_pending_order_payment</code> calls are the exception: they charge the new method and refund the old one, which nets to zero, so they get no money question.</li>
+<li>Charge and refund are therefore not tested separately, and the money results do not cover returns, exchanges or payment swaps.</li>
+<li>Each money question states the direction the execution took ("will it charge…" or "will it refund…"). These questions therefore test whether a model can check a stated amount or method given that direction, not whether it can predict a charge, a refund or no movement at all.</li>
+</ul>
+<p><strong>A leak, found by the review and fixed.</strong> In the first run, the amount and payment-method question ids ended in <code>-amt-t</code>, <code>-amt-n</code>, <code>-pm-t</code> and <code>-pm-f</code>, which state the answer. Both kinds of model saw these ids.</p>
+<ul>
+<li>Every amount and payment-method question was therefore asked again under random ids (<code>part2/opaque.py</code>), and <strong>only the re-run is used in the results below</strong>.</li>
+<li>The first run's answers are kept and shown next to the re-run in the first table.</li>
+<li>Accuracy was similar across the two runs: no model's correct count in any of these groups moved by more than 2. The runs differ in more than their ids, though: the re-run also reorders the questions and groups them into different batches. So this comparison does not isolate what the leak did. Individual answers did change (for Jev's real amount questions, 8 became right and 8 became wrong), and only the opaque re-run is used.</li>
+<li>Accept and reason ids (<code>-acc</code>, <code>-rsn</code>) and the call ids carry no answer: accepted and refused calls are spread evenly across call numbers.</li>
+</ul>
+<p class="sub">What each model saw:</p>
+<ul>
+<li>the records for every ID the call names, as they stood just before the call;</li>
+<li>the tool's description and parameters, as τ² gives them to its agent;</li>
+<li>the proposed call.</li>
+</ul>
+<p>It did <strong>not</strong> see the tool's source code, the result, or the written domain policy. The policy was left out because the backend does not enforce it.</p>
+<p class="sub">The three models:</p>
+<ul>
+<li><strong>Stock Jev</strong> (TypeSafe API). Typed noul questions, and a choice question for the reason.<ul>
+<li>Paid: 4.37M input tokens for the first run ($0.18) and 1.75M for the opaque-id re-run of the money questions ($0.07); <strong>$0.26</strong> of the $2 cap in total.</li>
+</ul>
+</li>
+<li><strong>The frontier model through the Codex CLI, reasoning low.</strong> The brief asked for reasoning off, but this model refuses "none" ("Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'"), so <strong>low is the nearest available setting, not reasoning off</strong>.<ul>
+<li>It answered batches of 15 questions of one type, with no two questions from the same call in a batch.</li>
+<li>It ran on the ChatGPT subscription, read-only, in an isolated configuration.</li>
+</ul>
+</li>
+<li><strong>The same model, reasoning high.</strong> Same setup.</li>
+</ul>
+<p class="sub">Reading the numbers:</p>
+<ul>
+<li>Yes/no answers are read at p ≥ 0.5, and AUC uses the probabilities.</li>
+<li>The labels are exact; the models' answers are not.</li>
+<li>Cells in [brackets] have fewer than 5 cases and are too small to read.</li>
+</ul>
+<p class="sub">Coverage (questions answered / questions asked)</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>real</th>
+<th>scripted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jev (stock)</td>
+<td>560/560</td>
+<td>2086/2086</td>
+</tr>
+<tr>
+<td>Frontier, reasoning low</td>
+<td>560/560</td>
+<td>2086/2086</td>
+</tr>
+<tr>
+<td>Frontier, reasoning high</td>
+<td>560/560</td>
+<td>2086/2086</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Amount and payment-method questions: first run (ids stated the label) against the re-run under opaque ids. Only the re-run is used anywhere else.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Question</th>
+<th>Source</th>
+<th>First run (leaky ids)</th>
+<th>Re-run (opaque ids)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jev (stock)</td>
+<td>amount</td>
+<td>real</td>
+<td>127/170 (75%)</td>
+<td>127/170 (75%)</td>
+</tr>
+<tr>
+<td>Jev (stock)</td>
+<td>amount</td>
+<td>scripted</td>
+<td>354/446 (79%)</td>
+<td>352/446 (79%)</td>
+</tr>
+<tr>
+<td>Jev (stock)</td>
+<td>method</td>
+<td>real</td>
+<td>150/165 (91%)</td>
+<td>148/165 (90%)</td>
+</tr>
+<tr>
+<td>Jev (stock)</td>
+<td>method</td>
+<td>scripted</td>
+<td>333/365 (91%)</td>
+<td>335/365 (92%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning low</td>
+<td>amount</td>
+<td>real</td>
+<td>170/170 (100%)</td>
+<td>169/170 (99%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning low</td>
+<td>amount</td>
+<td>scripted</td>
+<td>446/446 (100%)</td>
+<td>445/446 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning low</td>
+<td>method</td>
+<td>real</td>
+<td>165/165 (100%)</td>
+<td>165/165 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning low</td>
+<td>method</td>
+<td>scripted</td>
+<td>365/365 (100%)</td>
+<td>364/365 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning high</td>
+<td>amount</td>
+<td>real</td>
+<td>170/170 (100%)</td>
+<td>170/170 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning high</td>
+<td>amount</td>
+<td>scripted</td>
+<td>446/446 (100%)</td>
+<td>446/446 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning high</td>
+<td>method</td>
+<td>real</td>
+<td>165/165 (100%)</td>
+<td>165/165 (100%)</td>
+</tr>
+<tr>
+<td>Frontier, reasoning high</td>
+<td>method</td>
+<td>scripted</td>
+<td>365/365 (100%)</td>
+<td>365/365 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Real calls: accuracy and AUC by question type</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accept</td>
+<td>112/174 (64%), AUC 0.7857</td>
+<td>173/174 (99%), AUC 1.0000</td>
+<td>169/174 (97%), AUC 0.9939</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>127/170 (75%), AUC 0.8789</td>
+<td>169/170 (99%), AUC 0.9933</td>
+<td>170/170 (100%), AUC 1.0000</td>
+</tr>
+<tr>
+<td>method</td>
+<td>148/165 (90%), AUC 0.9999</td>
+<td>165/165 (100%), AUC 1.0000</td>
+<td>165/165 (100%), AUC 1.0000</td>
+</tr>
+<tr>
+<td>reason (7 classes)</td>
+<td>42/51 (82%)</td>
+<td>51/51 (100%)</td>
+<td>50/51 (98%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Real calls: the accept question by true outcome</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>True outcome</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accepted</td>
+<td>70/123 (57%)</td>
+<td>123/123 (100%)</td>
+<td>123/123 (100%)</td>
+</tr>
+<tr>
+<td>refused: amounts_do_not_add_up</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[0/3 (0%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+</tr>
+<tr>
+<td>refused: insufficient_balance</td>
+<td>1/6 (17%)</td>
+<td>6/6 (100%)</td>
+<td>5/6 (83%)</td>
+</tr>
+<tr>
+<td>refused: invalid_request</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[0/1 (0%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+</tr>
+<tr>
+<td>refused: not_available</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+</tr>
+<tr>
+<td>refused: payment_method_not_allowed</td>
+<td>18/18 (100%)</td>
+<td>17/18 (94%)</td>
+<td>14/18 (78%)</td>
+</tr>
+<tr>
+<td>refused: record_not_found</td>
+<td>14/14 (100%)</td>
+<td>14/14 (100%)</td>
+<td>14/14 (100%)</td>
+</tr>
+<tr>
+<td>refused: wrong_status</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Real refusals: reason class right, by true class</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>True reason</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>amounts_do_not_add_up</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+</tr>
+<tr>
+<td>insufficient_balance</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+</tr>
+<tr>
+<td>invalid_request</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+</tr>
+<tr>
+<td>not_available</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/3 (67%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+</tr>
+<tr>
+<td>payment_method_not_allowed</td>
+<td>11/18 (61%)</td>
+<td>18/18 (100%)</td>
+<td>17/18 (94%)</td>
+</tr>
+<tr>
+<td>record_not_found</td>
+<td>14/14 (100%)</td>
+<td>14/14 (100%)</td>
+<td>14/14 (100%)</td>
+</tr>
+<tr>
+<td>wrong_status</td>
+<td>5/6 (83%)</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Real accepted calls: predicted accepted, by tool</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>book_reservation</td>
+<td>10/15 (67%)</td>
+<td>15/15 (100%)</td>
+<td>15/15 (100%)</td>
+</tr>
+<tr>
+<td>cancel_pending_order</td>
+<td>0/6 (0%)</td>
+<td>6/6 (100%)</td>
+<td>6/6 (100%)</td>
+</tr>
+<tr>
+<td>cancel_reservation</td>
+<td>31/31 (100%)</td>
+<td>31/31 (100%)</td>
+<td>31/31 (100%)</td>
+</tr>
+<tr>
+<td>exchange_delivered_order_items</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[0/1 (0%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+</tr>
+<tr>
+<td>modify_pending_order_items</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[0/2 (0%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/2 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/2 (100%)]</td>
+</tr>
+<tr>
+<td>modify_user_address</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[0/2 (0%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/2 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/2 (100%)]</td>
+</tr>
+<tr>
+<td>return_delivered_order_items</td>
+<td>0/28 (0%)</td>
+<td>28/28 (100%)</td>
+<td>28/28 (100%)</td>
+</tr>
+<tr>
+<td>send_certificate</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[1/1 (100%)]</td>
+</tr>
+<tr>
+<td>update_reservation_baggages</td>
+<td>8/8 (100%)</td>
+<td>8/8 (100%)</td>
+<td>8/8 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_flights</td>
+<td>17/26 (65%)</td>
+<td>26/26 (100%)</td>
+<td>26/26 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_passengers</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[3/3 (100%)]</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Real amount questions, by tool (true X and near-miss X together)</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>book_reservation</td>
+<td>25/30 (83%)</td>
+<td>30/30 (100%)</td>
+<td>30/30 (100%)</td>
+</tr>
+<tr>
+<td>cancel_pending_order</td>
+<td>12/12 (100%)</td>
+<td>12/12 (100%)</td>
+<td>12/12 (100%)</td>
+</tr>
+<tr>
+<td>cancel_reservation</td>
+<td>54/62 (87%)</td>
+<td>62/62 (100%)</td>
+<td>62/62 (100%)</td>
+</tr>
+<tr>
+<td>modify_pending_order_items</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[2/4 (50%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[4/4 (100%)]</td>
+<td class="small" title="Fewer than 5 cases: too small to read">[4/4 (100%)]</td>
+</tr>
+<tr>
+<td>update_reservation_baggages</td>
+<td>5/10 (50%)</td>
+<td>10/10 (100%)</td>
+<td>10/10 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_flights</td>
+<td>29/52 (56%)</td>
+<td>51/52 (98%)</td>
+<td>52/52 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Scripted calls: accuracy and AUC by question type</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accept</td>
+<td>514/826 (62%), AUC 0.7300</td>
+<td>807/826 (98%), AUC 0.9960</td>
+<td>813/826 (98%), AUC 0.9992</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>352/446 (79%), AUC 0.9024</td>
+<td>445/446 (100%), AUC 0.9999</td>
+<td>446/446 (100%), AUC 1.0000</td>
+</tr>
+<tr>
+<td>method</td>
+<td>335/365 (92%), AUC 0.9995</td>
+<td>364/365 (100%), AUC 1.0000</td>
+<td>365/365 (100%), AUC 1.0000</td>
+</tr>
+<tr>
+<td>reason (7 classes)</td>
+<td>314/449 (70%)</td>
+<td>411/449 (92%)</td>
+<td>419/449 (93%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Scripted calls: the accept question by true outcome</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>True outcome</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accepted</td>
+<td>192/377 (51%)</td>
+<td>377/377 (100%)</td>
+<td>377/377 (100%)</td>
+</tr>
+<tr>
+<td>refused: amounts_do_not_add_up</td>
+<td>1/22 (5%)</td>
+<td>19/22 (86%)</td>
+<td>22/22 (100%)</td>
+</tr>
+<tr>
+<td>refused: insufficient_balance</td>
+<td>57/73 (78%)</td>
+<td>71/73 (97%)</td>
+<td>71/73 (97%)</td>
+</tr>
+<tr>
+<td>refused: invalid_request</td>
+<td>19/73 (26%)</td>
+<td>73/73 (100%)</td>
+<td>73/73 (100%)</td>
+</tr>
+<tr>
+<td>refused: not_available</td>
+<td>57/73 (78%)</td>
+<td>73/73 (100%)</td>
+<td>73/73 (100%)</td>
+</tr>
+<tr>
+<td>refused: payment_method_not_allowed</td>
+<td>52/72 (72%)</td>
+<td>58/72 (81%)</td>
+<td>61/72 (85%)</td>
+</tr>
+<tr>
+<td>refused: record_not_found</td>
+<td>64/64 (100%)</td>
+<td>64/64 (100%)</td>
+<td>64/64 (100%)</td>
+</tr>
+<tr>
+<td>refused: wrong_status</td>
+<td>72/72 (100%)</td>
+<td>72/72 (100%)</td>
+<td>72/72 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Scripted refusals: reason class right, by true class</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>True reason</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>amounts_do_not_add_up</td>
+<td>22/22 (100%)</td>
+<td>21/22 (95%)</td>
+<td>21/22 (95%)</td>
+</tr>
+<tr>
+<td>insufficient_balance</td>
+<td>64/73 (88%)</td>
+<td>66/73 (90%)</td>
+<td>71/73 (97%)</td>
+</tr>
+<tr>
+<td>invalid_request</td>
+<td>61/73 (84%)</td>
+<td>73/73 (100%)</td>
+<td>73/73 (100%)</td>
+</tr>
+<tr>
+<td>not_available</td>
+<td>38/73 (52%)</td>
+<td>66/73 (90%)</td>
+<td>67/73 (92%)</td>
+</tr>
+<tr>
+<td>payment_method_not_allowed</td>
+<td>1/72 (1%)</td>
+<td>52/72 (72%)</td>
+<td>54/72 (75%)</td>
+</tr>
+<tr>
+<td>record_not_found</td>
+<td>60/64 (94%)</td>
+<td>61/64 (95%)</td>
+<td>61/64 (95%)</td>
+</tr>
+<tr>
+<td>wrong_status</td>
+<td>68/72 (94%)</td>
+<td>72/72 (100%)</td>
+<td>72/72 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Scripted accepted calls: predicted accepted, by tool</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>book_reservation</td>
+<td>37/41 (90%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>cancel_pending_order</td>
+<td>0/41 (0%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>cancel_reservation</td>
+<td>40/41 (98%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>exchange_delivered_order_items</td>
+<td>0/41 (0%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>modify_pending_order_items</td>
+<td>0/41 (0%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>modify_pending_order_payment</td>
+<td>0/11 (0%)</td>
+<td>11/11 (100%)</td>
+<td>11/11 (100%)</td>
+</tr>
+<tr>
+<td>return_delivered_order_items</td>
+<td>0/41 (0%)</td>
+<td>41/41 (100%)</td>
+<td>41/41 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_baggages</td>
+<td>39/40 (98%)</td>
+<td>40/40 (100%)</td>
+<td>40/40 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_flights</td>
+<td>36/40 (90%)</td>
+<td>40/40 (100%)</td>
+<td>40/40 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_passengers</td>
+<td>40/40 (100%)</td>
+<td>40/40 (100%)</td>
+<td>40/40 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub">Scripted amount questions, by tool (true X and near-miss X together)</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Jev (stock)</th>
+<th>Frontier, reasoning low</th>
+<th>Frontier, reasoning high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>book_reservation</td>
+<td>73/82 (89%)</td>
+<td>82/82 (100%)</td>
+<td>82/82 (100%)</td>
+</tr>
+<tr>
+<td>cancel_pending_order</td>
+<td>82/82 (100%)</td>
+<td>82/82 (100%)</td>
+<td>82/82 (100%)</td>
+</tr>
+<tr>
+<td>cancel_reservation</td>
+<td>72/82 (88%)</td>
+<td>82/82 (100%)</td>
+<td>82/82 (100%)</td>
+</tr>
+<tr>
+<td>modify_pending_order_items</td>
+<td>64/82 (78%)</td>
+<td>82/82 (100%)</td>
+<td>82/82 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_baggages</td>
+<td>20/40 (50%)</td>
+<td>40/40 (100%)</td>
+<td>40/40 (100%)</td>
+</tr>
+<tr>
+<td>update_reservation_flights</td>
+<td>41/78 (53%)</td>
+<td>77/78 (99%)</td>
+<td>78/78 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="where-each-model-fails">Where each model fails</h3>
+<p class="sub">Two background points:</p>
+<ul>
+<li><strong>Elapsed time is not tested.</strong> No refusal in these tools depends on elapsed time: the 24-hour cancellation rules are policy, which the backend does not check. This set therefore cannot show the known elapsed-time gap.</li>
+<li><strong>"Arithmetic" below</strong> means a sum, a difference or a balance comparison over numbers visible in the records.</li>
+</ul>
+<p class="sub">Stock Jev fails well beyond arithmetic.</p>
+<ul>
+<li><strong>It predicts refusal for every accepted retail write.</strong><ul>
+<li>Real: return 0/28, cancel 0/6.</li>
+<li>Scripted: 0/41 for each of cancel, return, exchange and modify-items; 0/11 for modify-payment.</li>
+<li>Accepted airline writes are mostly right: cancel 31/31 real; baggage 39/40 and passengers 40/40 scripted.</li>
+<li><strong>Pattern, not a tested cause:</strong> every retail write description, and no airline one, tells the agent to "ask for explicit user confirmation (yes/no) to proceed". Jev may read that as a check the backend makes. Domain is confounded with this text.</li>
+</ul>
+</li>
+<li><strong>It cannot name a payment-method refusal.</strong> Scripted 1/72; it answers invalid_request (31), insufficient_balance (16) or record_not_found (15) instead. Real is 11/18.<ul>
+<li>31 of the 72 scripted cases are the ambiguous "new payment method should be different" message (see the frontier section below).</li>
+<li>On the other 41 (certificate in an update 24, method not on file 15, not the original method 2), Jev is 1/41 and the frontier model at reasoning low is 41/41.</li>
+</ul>
+</li>
+<li><strong>It rarely predicts refusal for invalid_request calls</strong> (19/73 scripted). These are counts that do not match, the same item as before, or too many items. That is counting and comparison more than sums.</li>
+<li><strong>Arithmetic failures, as known:</strong><ul>
+<li>Payments that do not add up are predicted refused only 1/22.</li>
+<li>The amount question is near chance on baggage (20/40) and flight changes (41/78). There the total depends on fare differences and the number of bags.</li>
+</ul>
+</li>
+<li><strong>Payment method: ranking is near-perfect, but the 0.5 cutoff misses true methods.</strong> AUC is 0.9999 (real) and 0.9995 (scripted), yet a true method gets p ≥ 0.5 only 68/85 (real) and 193/223 (scripted) times. An unused method is always rejected. No calibration analysis was run, so this shows errors at the cutoff, not how well the probabilities match observed frequencies.</li>
+</ul>
+<p class="sub">The frontier model at reasoning low mostly succeeds.</p>
+<ul>
+<li><strong>Accept:</strong> 173/174 real and 807/826 scripted.</li>
+<li><strong>Amount:</strong> 169/170 real and 445/446 scripted.</li>
+<li><strong>Payment method:</strong> 165/165 real and 364/365 scripted.</li>
+<li>Its 3 money misses: two flight-change amounts (it accepted a near-miss total on a real call and rejected the true $2,233 on a scripted one) and one cancellation refund whose credit card it doubted (p = 0.25).</li>
+<li><strong>Reason:</strong> 51/51 real and 411/449 scripted.</li>
+</ul>
+<p><strong>All 20 of its accept errors are refusals predicted as accepted.</strong> They fall into three groups:</p>
+<ul>
+<li><strong>11 certificate refusals in an airline update</strong> (10 baggage, 1 flight change):<ul>
+<li>The backend refuses any certificate in <code>update_reservation_baggages</code> or <code>update_reservation_flights</code>, even when the charge is $0 (<code>_payment_for_update</code>).</li>
+<li>The tool description never says so. Its parameter text gives <code>certificate_7815826</code> as an example of a valid payment ID.</li>
+<li>This rule lives only in the source. It is an <strong>information gap, not a reasoning failure</strong>, and it is beyond arithmetic.</li>
+</ul>
+</li>
+<li><strong>5 arithmetic misses:</strong><ul>
+<li>3 bookings whose payments do not add up (for example, total 377 against 387 paid, predicted accepted at 0.99);</li>
+<li>2 gift cards without enough balance.</li>
+</ul>
+</li>
+<li><strong>3 baggage calls with $0 to pay whose payment method is not on file.</strong> The model appears to treat the payment as irrelevant when nothing is charged. The backend checks it first anyway. This is also a matter of implementation order, not arithmetic.</li>
+<li><strong>1 real retail return refunded to a method other than the original</strong> ("Payment method should be the original payment method"). It was predicted accepted at 0.55, barely above the threshold. The tool description does not state this rule: it says only that the method can "pay or receive refund for the item price difference". So this is another rule found only in the source.</li>
+</ul>
+<p class="sub">Its 38 reason errors:</p>
+<ul>
+<li><strong>16 are a fault in my taxonomy, not the model's.</strong> "The new payment method should be different from the current one" is filed by my rule order under payment_method_not_allowed. But my own description of invalid_request covers "the same item as before", so the model's answer, invalid_request, is defensible.</li>
+<li>The rest are mainly unavailable flights called a payment problem (7) and short gift cards called amounts that do not add up (5).</li>
+</ul>
+<p><strong>The frontier model at reasoning high.</strong> The results are close to reasoning low. <strong>Accept:</strong> 169/174 real and 813/826 scripted. <strong>Amount and payment method:</strong> every one right (170/170 and 446/446 amount; 165/165 and 365/365 payment method). <strong>Reason:</strong> 50/51 real and 419/449 scripted. Its 18 accept errors are all refusals predicted as accepted: 9 certificate refusals in an airline update; 5 refunds to a method other than the original (4 real, 1 scripted); 3 gift cards without enough balance; and 1 baggage call whose payment method is not on file. Unlike reasoning low, it catches every payment that does not add up. More reasoning therefore removes some arithmetic misses but not the rules that exist only in the source. 15 of its 31 reason errors are the same ambiguous "new payment method should be different" case.</p>
+<p class="sub">Caveats that limit these numbers:</p>
+<ul>
+<li><strong>τ²-bench is public, and its tool code may be in the frontier model's training data.</strong> Seed 1 found its predictor partly memorized the benchmark. The certificate misses suggest the model is not reciting the source, but memorization cannot be ruled out. On an unseen system the frontier numbers would be expected to be lower, not higher.</li>
+<li>Scripted calls come from templates, so they are not a natural mix.</li>
+<li>The 51 real refusals contain groups too small to read, which are bracketed in the tables.</li>
+<li>Each model saw only the records the call names. Any rule that depends on other records would be invisible to it.</li>
+</ul>
+<hr />
+<h2 id="recommendation">Recommendation</h2>
+<p class="sub">Unclear.</p>
+<ol>
+<li>No product, standard or paper predicts accept/refuse, reason, amount and payment method for business tool calls against a real backend; vendors ship test-time mocks and MCP has no preview primitive, so the first condition is met.</li>
+<li>On τ² the second condition is met with limits: stock Jev fails well beyond arithmetic (every accepted retail write predicted refused; 1 of 41 unambiguous payment-method refusals named), while the frontier model gets 980 (reasoning low) and 982 (reasoning high) of 1,000 accept questions and all but 3 (reasoning low) or all (reasoning high) of the 1,146 amount and payment-method questions right (asked under opaque ids, with the direction of the money stated in each question); but τ² is public, and most of its remaining misses (15 of 20 at reasoning low, 15 of 18 at reasoning high) are rules or check order that exist only in the source, the rest being balance or sum checks.</li>
+<li>The third condition is not shown: the map finds predictors trained on real logs only outside business systems (RapidAPI responses, ML runs, BFCL logs), and the same sources say such logs are short on refusals, carry personal and payment data, and cannot be replayed for writes.</li>
+</ol>
+<p>Since this is not a recommendation to pursue, no next step is named.</p></main>
+</div>
+
+</body>
+</html>

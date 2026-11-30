@@ -59,7 +59,7 @@ Abbreviations used in the table:
 | Simia 2511.01824 | full (main text) | Tool outputs and errors, reward | τ²-bench airline and retail, OfficeBench | Prompted reasoning model with one reference trajectory | Fidelity is **not measured**; only downstream agent scores (τ² avg 58.9 for a 32B model) | Simulated environments give "richer feedback" than real ones, which is not fidelity |
 | Speculative Actions 2510.04371 | full (main text) | The next API call | τ-bench retail, chess, HotpotQA | Prompted fast LLMs | **Retail API calls predicted correctly:** 22–38% (turn count not given) | "speculation must be limited to cases where mispredictions are reversible … (e.g., refund/replace)" |
 | Speculate with Memory 2607.12236 | full (main text + App. B) | The next observation or action, read-only only | τ²-bench, WebArena, ALFWorld | Prompted LLMs plus memories of past trajectories | **τ² observation hit rate:** 12.7% → 19.9% with memory; best 30.3% (step count not given) | Writes are excluded by a read-only whitelist |
-| EnvSimBench 2605.07247 | full (appendices skimmed; D.3, D.4, E.1 read) | The exact feedback string and the exact state diff, including failure | 167 code-backed tool environments | 7 LLMs given **the tool's source code**; a 4B SFT model | **Failure or no change (n=100):** CM 97–100%. **Medium state changes (n=200):** CM ≤17.5%. **|Δ|≥5:** CM 2.7–12%. **Invented refusals:** 4 of 6 models reject a valid call "using constraints absent from the implementation". | Multi-field state changes are "closer to program execution than to language modeling". Runtime values cannot be predicted. Transfer without the source code needs "separate validation". |
+| EnvSimBench 2605.07247 | full (appendices skimmed; D.3, D.4, E.1 read) | The exact feedback string and the exact state diff, including failure | 167 code-backed tool environments | 7 LLMs given **the tool's source code**; a 4B SFT model | **Failure or no change (n=100):** CM 97–100%. **Medium state changes (n=200):** CM ≤17.5%. **\|Δ\|≥5:** CM 2.7–12%. **Invented refusals:** 4 of 6 models reject a valid call "using constraints absent from the implementation". | Multi-field state changes are "closer to program execution than to language modeling". Runtime values cannot be predicted. Transfer without the source code needs "separate validation". |
 | World of Workflows 2601.22130 | full (App. A skimmed) | The database diff from a call (table audits), including hidden workflow side effects | **Real ServiceNow instance via MCP** | Prompted frontier LLMs | **Audit IoU:** 18–22%. **Exact match:** 5.4–8.6%, and 0% at the first step (67 tasks). | "hallucinating plausible completions based on general domain priors, which fail in environments governed by rigid, invisible business rules" |
 | StateGen 2606.16307 (PayPal) | full | Tool responses consistent with an LLM-held world state | Synthetic payments, CRM and disputes | Four prompted LLM roles | **LLM judge on agent hallucination:** 9.66/10. Not measured against any backend. | "still an LLM, not a database". Production logs "unsuitable as training data without extensive redaction". |
 | Screen Before You Serve 2609.30137 (Nubank) | full (App. C–G skimmed) | Mocked tool outputs. **Not** a prediction of the real backend. | Production card-management agent | A commercial simulator plus a profile from tool definitions | **Version ranking, simulated vs production:** r = 0.74 (4 versions) | "backend behavior, latency, persistent state, and side effects thus remain untested" |
@@ -125,7 +125,8 @@ Abbreviations used in the table:
 **Does anyone predict outcomes for business tool calls?**
 - Not in the sense used here (accept or refuse, reason, amount, payment method), measured against a real backend.
 - Gecko and Simia simulate τ²-bench airline and retail tools. Gecko is told not to invent refusals; Simia does not measure fidelity.
-- Speculative Actions and Speculate-with-Memory predict read-only calls only, at 12.7–38% (counts not given).
+- Speculative Actions predicts the next API call on τ-bench retail and limits speculation to calls whose mistakes can be reversed. Its framework also allows predicting a call's observation, but its reported retail result (22–38%) measures next-call accuracy, not whether a predicted outcome was right.
+- Speculate-with-Memory predicts next observations for read-only calls only, through a whitelist (12.7–30.3% hit rate on τ²). Neither gives counts.
 - Two works score business-shaped outcomes exactly, and both find them hard:
   - EnvSimBench: accept or refuse with no state change is easy (CM 97–100%, n=100), but multi-field effects are not (≤17.5%). It gives the model the source code.
   - World of Workflows, on a real ServiceNow system: diffs at 18–22% IoU.
@@ -169,7 +170,7 @@ Abbreviations used in the table:
   - amounts_do_not_add_up reached only 22 calls, because only `book_reservation` can raise it.
 - **Refusal reasons:** 7 classes, defined from every `ValueError` the τ² airline and retail tools raise, and mapped by fixed regular expressions (`part2/common.py`).
 
-**Questions.** There are 2,646 typed questions, one per request, so that no question can reveal another's answer:
+**Questions.** There are 2,646 typed questions. Jev received each in its own request. The frontier model received them in batches of 15 questions of one type, with no two questions about the same call id in a batch. That separation is by call id, not by input: some real calls repeat another call's records and arguments exactly (the same retail task run more than once, or two tasks making the same call), and such questions did share a batch (20 of 2,646 questions in the first run, 10 of 1,146 in the opaque re-run), where one could hint at the other's answer:
 
 | Type | What is asked | Asked of | Real | Scripted |
 |---|---|---|---|---|
@@ -182,6 +183,7 @@ Abbreviations used in the table:
 - Most calls left out move no money at all. A return or an exchange only marks the order as requested, and passenger updates charge nothing.
 - The 11 scripted `modify_pending_order_payment` calls are the exception: they charge the new method and refund the old one, which nets to zero, so they get no money question.
 - Charge and refund are therefore not tested separately, and the money results do not cover returns, exchanges or payment swaps.
+- Each money question states the direction the execution took ("will it charge…" or "will it refund…"). These questions therefore test whether a model can check a stated amount or method given that direction, not whether it can predict a charge, a refund or no movement at all.
 
 **A leak, found by the review and fixed.** In the first run, the amount and payment-method question ids ended in `-amt-t`, `-amt-n`, `-pm-t` and `-pm-f`, which state the answer. Both kinds of model saw these ids.
 - Every amount and payment-method question was therefore asked again under random ids (`part2/opaque.py`), and **only the re-run is used in the results below**.
@@ -374,7 +376,7 @@ It did **not** see the tool's source code, the result, or the written domain pol
 - **Arithmetic failures, as known:**
   - Payments that do not add up are predicted refused only 1/22.
   - The amount question is near chance on baggage (20/40) and flight changes (41/78). There the total depends on fare differences and the number of bags.
-- **Payment method: discrimination is near-perfect but calibration is off.** AUC is 0.9999 (real) and 0.9995 (scripted), yet a true method gets p ≥ 0.5 only 68/85 (real) and 193/223 (scripted) times. An unused method is always rejected.
+- **Payment method: ranking is near-perfect, but the 0.5 cutoff misses true methods.** AUC is 0.9999 (real) and 0.9995 (scripted), yet a true method gets p ≥ 0.5 only 68/85 (real) and 193/223 (scripted) times. An unused method is always rejected. No calibration analysis was run, so this shows errors at the cutoff, not how well the probabilities match observed frequencies.
 
 **The frontier model at reasoning low mostly succeeds.**
 - **Accept:** 173/174 real and 807/826 scripted.
@@ -413,7 +415,7 @@ It did **not** see the tool's source code, the result, or the written domain pol
 **Unclear.**
 
 1. No product, standard or paper predicts accept/refuse, reason, amount and payment method for business tool calls against a real backend; vendors ship test-time mocks and MCP has no preview primitive, so the first condition is met.
-2. On τ² the second condition is met with limits: stock Jev fails well beyond arithmetic (every accepted retail write predicted refused; 1 of 41 unambiguous payment-method refusals named), while the frontier model gets 980 (reasoning low) and 982 (reasoning high) of 1,000 accept questions and all but 3 (reasoning low) or all (reasoning high) of the 1,146 amount and payment-method questions right, asked under opaque ids; but τ² is public, and most of its remaining misses (15 of 20 at reasoning low, 15 of 18 at reasoning high) are rules or check order that exist only in the source, the rest being balance or sum checks.
+2. On τ² the second condition is met with limits: stock Jev fails well beyond arithmetic (every accepted retail write predicted refused; 1 of 41 unambiguous payment-method refusals named), while the frontier model gets 980 (reasoning low) and 982 (reasoning high) of 1,000 accept questions and all but 3 (reasoning low) or all (reasoning high) of the 1,146 amount and payment-method questions right (asked under opaque ids, with the direction of the money stated in each question); but τ² is public, and most of its remaining misses (15 of 20 at reasoning low, 15 of 18 at reasoning high) are rules or check order that exist only in the source, the rest being balance or sum checks.
 3. The third condition is not shown: the map finds predictors trained on real logs only outside business systems (RapidAPI responses, ML runs, BFCL logs), and the same sources say such logs are short on refusals, carry personal and payment data, and cannot be replayed for writes.
 
 Since this is not a recommendation to pursue, no next step is named.
