@@ -25,8 +25,10 @@ def merge(qfile: Path, run_dir: Path, eff: str, out_path: Path) -> None:
     if qfile.parent.name == "opaque":
         om = json.loads((qfile.parent / "manifest.json").read_text())
         main = json.loads((HERE / "manifest.json").read_text())
-        if (hashlib.sha256(qfile.read_bytes()).hexdigest() != om["questions_sha256"]
-                or om["source_questions_sha256"] != main["questions_sha256"]):
+        if (
+            hashlib.sha256(qfile.read_bytes()).hexdigest() != om["questions_sha256"]
+            or om["source_questions_sha256"] != main["questions_sha256"]
+        ):
             raise SystemExit("opaque questions do not match their manifest or the main questions")
     qlist = [json.loads(x) for x in qfile.read_text().splitlines()]
     qs = {q["qid"]: q for q in qlist}
@@ -40,8 +42,11 @@ def merge(qfile: Path, run_dir: Path, eff: str, out_path: Path) -> None:
         pf = run_dir / "pack" / f"{f.stem}.txt"
         i = int(f.stem[1:])
         now = prompt(current[i]) if i < len(current) else None
-        if not pf.exists() or pf.read_text() != now or set(b["answers"]) != {
-                q["qid"] for q in current[i]}:
+        if (
+            not pf.exists()
+            or pf.read_text() != now
+            or set(b["answers"]) != {q["qid"] for q in current[i]}
+        ):
             raise SystemExit(f"{f}: not answered for the prompt the current questions give")
         if "prompt_sha256" in b and hashlib.sha256(now.encode()).hexdigest() != b["prompt_sha256"]:
             raise SystemExit(f"{f}: answers were given to a different prompt")
@@ -54,29 +59,44 @@ def merge(qfile: Path, run_dir: Path, eff: str, out_path: Path) -> None:
             q = qs.get(qid)
             if q is None:
                 raise SystemExit(f"{f}: unknown question {qid}")
-            ok = v in REASONS if q["type"] == "reason" else (
-                isinstance(v, (int, float)) and 0 <= v <= 1)
+            ok = (
+                v in REASONS
+                if q["type"] == "reason"
+                else (isinstance(v, (int, float)) and 0 <= v <= 1)
+            )
             if not ok:
                 raise SystemExit(f"{f}: bad answer {qid}={v!r}")
             key = q.get("orig_qid", qid)
             if key in answers:
                 raise SystemExit(f"{f}: {qid} answered twice")
             answers[key] = v
-    out = {"model": model, "reasoning_effort": eff,
-           "questions_sha256": hashlib.sha256(qfile.read_bytes()).hexdigest(),
-           "answers": answers}
+    out = {
+        "model": model,
+        "reasoning_effort": eff,
+        "questions_sha256": hashlib.sha256(qfile.read_bytes()).hexdigest(),
+        "answers": answers,
+    }
     out_path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
-    print(out_path.relative_to(HERE), len(answers), "answered,", len(qs) - len(answers),
-          "unanswered")
+    print(
+        out_path.relative_to(HERE), len(answers), "answered,", len(qs) - len(answers), "unanswered"
+    )
 
 
 def main():
     for eff in ("low", "high"):
-        merge(HERE / "questions.jsonl", HERE / "runs" / f"codex_{eff}", eff,
-              HERE / f"codex_{eff}_answers.json")
+        merge(
+            HERE / "questions.jsonl",
+            HERE / "runs" / f"codex_{eff}",
+            eff,
+            HERE / f"codex_{eff}_answers.json",
+        )
         if (HERE / "opaque/questions.jsonl").exists():
-            merge(HERE / "opaque/questions.jsonl", HERE / "runs" / f"opaque_codex_{eff}", eff,
-                  HERE / "opaque" / f"codex_{eff}_answers.json")
+            merge(
+                HERE / "opaque/questions.jsonl",
+                HERE / "runs" / f"opaque_codex_{eff}",
+                eff,
+                HERE / "opaque" / f"codex_{eff}_answers.json",
+            )
 
 
 if __name__ == "__main__":

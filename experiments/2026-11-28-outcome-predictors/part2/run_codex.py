@@ -249,8 +249,14 @@ def main():
                 )
             if outcome == "ok":
                 ans.write_text(
-                    json.dumps({"model": model, "reasoning_effort": eff, "prompt_sha256": psha,
-                                "answers": got})
+                    json.dumps(
+                        {
+                            "model": model,
+                            "reasoning_effort": eff,
+                            "prompt_sha256": psha,
+                            "answers": got,
+                        }
+                    )
                 )
                 return
             if outcome == "usage_limit":

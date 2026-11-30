@@ -43,21 +43,33 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "questions.jsonl").write_text("".join(json.dumps(q) + "\n" for q in out))
     reqs = [
-        {"call": q["qid"], "state": q["state"],
-         "questions": {q["qid"]: {"type": "noul", "instructions": q["instructions"]}}}
+        {
+            "call": q["qid"],
+            "state": q["state"],
+            "questions": {q["qid"]: {"type": "noul", "instructions": q["instructions"]}},
+        }
         for q in out
     ]
     rp = OUT / "requests_jev.jsonl"
     rp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in reqs))
-    (OUT / "manifest.json").write_text(json.dumps({
-        "seed": SEED,
-        "source_questions_sha256": man["questions_sha256"],
-        "questions_sha256": sha(OUT / "questions.jsonl"),
-        "requests_jev_sha256": sha(rp),
-    }, indent=1) + "\n")
+    (OUT / "manifest.json").write_text(
+        json.dumps(
+            {
+                "seed": SEED,
+                "source_questions_sha256": man["questions_sha256"],
+                "questions_sha256": sha(OUT / "questions.jsonl"),
+                "requests_jev_sha256": sha(rp),
+            },
+            indent=1,
+        )
+        + "\n"
+    )
     ch = sum(len(r["state"]) + len(q["instructions"]) for r, q in zip(reqs, out, strict=True))
-    print(len(out), "questions;", f"Jev estimate {ch / 3.6 / 1e6:.2f}M tokens, "
-          f"${ch / 3.6 * 0.042e-6:.3f}")
+    print(
+        len(out),
+        "questions;",
+        f"Jev estimate {ch / 3.6 / 1e6:.2f}M tokens, ${ch / 3.6 * 0.042e-6:.3f}",
+    )
 
 
 if __name__ == "__main__":

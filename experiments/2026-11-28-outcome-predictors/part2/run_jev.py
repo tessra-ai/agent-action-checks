@@ -65,9 +65,13 @@ def export(base: Path = HERE, runs: Path = HERE / "runs") -> None:
             pr = a["probabilities"]
             answers[key] = max(pr, key=pr.get)
             probs[key] = pr
-    out = {"model": sm.JEV_MODEL, "requests_jev_sha256": man["requests_jev_sha256"],
-           "questions_sha256": man["questions_sha256"],
-           "answers": answers, "choice_probabilities": probs}
+    out = {
+        "model": sm.JEV_MODEL,
+        "requests_jev_sha256": man["requests_jev_sha256"],
+        "questions_sha256": man["questions_sha256"],
+        "answers": answers,
+        "choice_probabilities": probs,
+    }
     (base / "jev_scores.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(len(answers), "answers exported")
 
@@ -81,11 +85,23 @@ if __name__ == "__main__":
         om = check_manifest(HERE / "opaque")  # before any paid call
         if om["source_questions_sha256"] != check_manifest()["questions_sha256"]:
             raise SystemExit("opaque/ was built from another questions.jsonl; rerun opaque.py")
-        sm.run("jev", sm.JEV_URL, sm.JEV_MODEL, "TYPESAFE_API_KEY",
-               HERE / "opaque/requests_jev.jsonl", HERE / "runs_opaque")
+        sm.run(
+            "jev",
+            sm.JEV_URL,
+            sm.JEV_MODEL,
+            "TYPESAFE_API_KEY",
+            HERE / "opaque/requests_jev.jsonl",
+            HERE / "runs_opaque",
+        )
     elif sys.argv[1:]:
         raise SystemExit("usage: python run_jev.py [opaque] [export]  (no export = paid Jev run)")
     else:
         check_manifest()  # before any paid call
-        sm.run("jev", sm.JEV_URL, sm.JEV_MODEL, "TYPESAFE_API_KEY", HERE / "requests_jev.jsonl",
-               HERE / "runs")
+        sm.run(
+            "jev",
+            sm.JEV_URL,
+            sm.JEV_MODEL,
+            "TYPESAFE_API_KEY",
+            HERE / "requests_jev.jsonl",
+            HERE / "runs",
+        )

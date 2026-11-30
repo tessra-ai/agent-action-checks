@@ -14,8 +14,11 @@ from pathlib import Path
 from analyse import auc, load
 
 HERE = Path(__file__).resolve().parent
-NAMES = {"jev": "Jev (stock)", "codex_low": "Frontier, reasoning low",
-         "codex_high": "Frontier, reasoning high"}
+NAMES = {
+    "jev": "Jev (stock)",
+    "codex_low": "Frontier, reasoning low",
+    "codex_high": "Frontier, reasoning high",
+}
 
 
 def cell(c: int, n: int) -> str:
@@ -38,15 +41,19 @@ def main():
     row("Model", "real", "scripted")
     row("---", "---", "---")
     for m in models:
-        cov = [sum(q["qid"] in pred[m] for q in qs.values() if q["source"] == s)
-               for s in ("real", "scripted")]
+        cov = [
+            sum(q["qid"] in pred[m] for q in qs.values() if q["source"] == s)
+            for s in ("real", "scripted")
+        ]
         tot = [sum(q["source"] == s for q in qs.values()) for s in ("real", "scripted")]
         row(NAMES[m], f"{cov[0]}/{tot[0]}", f"{cov[1]}/{tot[1]}")
 
     # the first run's amount and method answers, whose ids stated the label, against the re-run
     _, leak = load(leaky=True)
-    out.append("\n**Amount and payment-method questions: first run (ids stated the label) against "
-               "the re-run under opaque ids. Only the re-run is used anywhere else.**\n")
+    out.append(
+        "\n**Amount and payment-method questions: first run (ids stated the label) against "
+        "the re-run under opaque ids. Only the re-run is used anywhere else.**\n"
+    )
     row("Model", "Question", "Source", "First run (leaky ids)", "Re-run (opaque ids)")
     row("---", "---", "---", "---", "---")
     for m in NAMES:
@@ -56,8 +63,9 @@ def main():
                 cs = []
                 for P in (leak[m], pred[m]):
                     got = [q for q in rs if q["qid"] in P]
-                    cs.append(cell(sum((P[q["qid"]] >= 0.5) == bool(q["label"]) for q in got),
-                                   len(got)))
+                    cs.append(
+                        cell(sum((P[q["qid"]] >= 0.5) == bool(q["label"]) for q in got), len(got))
+                    )
                 row(NAMES[m], t, src, *cs)
 
     for src in ("real", "scripted"):
@@ -70,8 +78,10 @@ def main():
             for m in models:
                 rs = [q for q in sel if q["type"] == t and q["qid"] in pred[m]]
                 c = sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs)
-                a = auc([pred[m][q["qid"]] for q in rs if q["label"]],
-                        [pred[m][q["qid"]] for q in rs if not q["label"]])
+                a = auc(
+                    [pred[m][q["qid"]] for q in rs if q["label"]],
+                    [pred[m][q["qid"]] for q in rs if not q["label"]],
+                )
                 cells.append(cell(c, len(rs)) + (f", AUC {a:.4f}" if a is not None else ""))
             row(t, *cells)
         cells = []
@@ -93,8 +103,9 @@ def main():
             cells = []
             for m in models:
                 rs = [q for q in groups[g] if q["qid"] in pred[m]]
-                cells.append(cell(sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs),
-                                  len(rs)))
+                cells.append(
+                    cell(sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs), len(rs))
+                )
             row(g, *cells)
 
         # reason question by true class
@@ -104,8 +115,11 @@ def main():
         for k in sorted({q["label"] for q in sel if q["type"] == "reason"}):
             cells = []
             for m in models:
-                rs = [q for q in sel if q["type"] == "reason" and q["label"] == k
-                      and q["qid"] in pred[m]]
+                rs = [
+                    q
+                    for q in sel
+                    if q["type"] == "reason" and q["label"] == k and q["qid"] in pred[m]
+                ]
                 cells.append(cell(sum(pred[m][q["qid"]] == k for q in rs), len(rs)))
             row(k, *cells)
 
@@ -116,23 +130,35 @@ def main():
         for tool in sorted({q["tool"] for q in sel if q["type"] == "accept" and q["label"]}):
             cells = []
             for m in models:
-                rs = [q for q in sel if q["type"] == "accept" and q["label"] and q["tool"] == tool
-                      and q["qid"] in pred[m]]
+                rs = [
+                    q
+                    for q in sel
+                    if q["type"] == "accept"
+                    and q["label"]
+                    and q["tool"] == tool
+                    and q["qid"] in pred[m]
+                ]
                 cells.append(cell(sum(pred[m][q["qid"]] >= 0.5 for q in rs), len(rs)))
             row(tool, *cells)
 
         # amount: true value vs near miss, by tool
-        out.append(f"\n**{src.capitalize()} amount questions, by tool (true X and near-miss X "
-                   "together)**\n")
+        out.append(
+            f"\n**{src.capitalize()} amount questions, by tool (true X and near-miss X "
+            "together)**\n"
+        )
         row("Tool", *[NAMES[m] for m in models])
         row("---", *["---"] * len(models))
         for tool in sorted({q["tool"] for q in sel if q["type"] == "amount"}):
             cells = []
             for m in models:
-                rs = [q for q in sel if q["type"] == "amount" and q["tool"] == tool
-                      and q["qid"] in pred[m]]
-                cells.append(cell(sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs),
-                                  len(rs)))
+                rs = [
+                    q
+                    for q in sel
+                    if q["type"] == "amount" and q["tool"] == tool and q["qid"] in pred[m]
+                ]
+                cells.append(
+                    cell(sum((pred[m][q["qid"]] >= 0.5) == bool(q["label"]) for q in rs), len(rs))
+                )
             row(tool, *cells)
     (HERE / "tables.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))

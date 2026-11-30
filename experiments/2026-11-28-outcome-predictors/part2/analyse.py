@@ -61,8 +61,11 @@ def opaque_money(m: str, P: dict, qs: dict, man: dict) -> dict:
     answers to the same questions asked under opaque ids, where they exist. Refuses opaque
     results built from a different main question set."""
     out = {k: v for k, v in P.items() if qs[k]["type"] not in MONEY}
-    om = json.loads((HERE / "opaque/manifest.json").read_text()) if (
-        HERE / "opaque/manifest.json").exists() else None
+    om = (
+        json.loads((HERE / "opaque/manifest.json").read_text())
+        if (HERE / "opaque/manifest.json").exists()
+        else None
+    )
     if om and om["source_questions_sha256"] != man["questions_sha256"]:
         raise SystemExit("opaque/ was built from another questions.jsonl")
     f = HERE / "opaque" / ("jev_scores.json" if m == "jev" else f"{m}_answers.json")
@@ -76,8 +79,10 @@ def opaque_money(m: str, P: dict, qs: dict, man: dict) -> dict:
         if not main.exists():
             raise SystemExit(f"{f} exists but {main.name}, its first run, does not")
         mm = json.loads(main.read_text())
-        if (mm.get("model"), mm.get("reasoning_effort")) != (d.get("model"),
-                                                            d.get("reasoning_effort")):
+        if (mm.get("model"), mm.get("reasoning_effort")) != (
+            d.get("model"),
+            d.get("reasoning_effort"),
+        ):
             raise SystemExit(f"{f}: model or reasoning differs from {main.name}")
         for k, v in d["answers"].items():
             if qs[k]["type"] not in MONEY:
